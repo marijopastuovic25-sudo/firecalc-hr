@@ -1,7 +1,7 @@
 {
-  "name": "FIRECalc HR — Kalkulator financijske neovisnosti",
-  "short_name": "FIRECalc HR",
-  "description": "Povijesna FIRE simulacija (VWCE, VGLA, trezorski zapisi MF RH, gotovina i inflacija RH).",
+  "name": "FIRE HR — Kalkulator financijske neovisnosti",
+  "short_name": "FIRE HR",
+  "description": "Povijesna FIRE simulacija za akumulirajuće europske ETF-ove (VWCE, VGLA, IWDA, SXR8), trezorske zapise MF RH, gotovinu i inflaciju u RH.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

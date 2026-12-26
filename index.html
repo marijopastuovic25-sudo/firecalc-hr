@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0D5C43" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="FIRECalc HR" />
-  <title>FIRECalc HR — Kalkulator financijske neovisnosti i sigurne stope povlačenja</title>
-  <meta name="description" content="Mobilni FIRE kalkulator s povijesnim prinosima europskih ETF-ova (VWCE, VGLA, IWDA, SXR8), trezorskih zapisa MF RH, gotovine i inflacijom u Republici Hrvatskoj." />
+  <meta name="apple-mobile-web-app-title" content="FIRE HR" />
+  <title>FIRE HR — Kalkulator financijske neovisnosti i sigurne stope povlačenja</title>
+  <meta name="description" content="Mobilni FIRE HR kalkulator s povijesnim prinosima akumulirajućih europskih ETF-ova (VWCE, VGLA, IWDA, SXR8), trezorskih zapisa MF RH, gotovine i inflacijom u Republici Hrvatskoj." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -1127,20 +1127,31 @@ input[type="range"] {
 }
 .mobile-jump-bar {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #14191F;
+  color: #FFFFFF;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.mjb-explain {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+}
+.mjb-bottom {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: #14191F;
-  color: #FFFFFF;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
 }
 .mjb-metrics {
   display: flex;
   flex-direction: column;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
 .mjb-metrics strong {
   color: #FFFFFF;
@@ -1157,6 +1168,61 @@ input[type="range"] {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+}
+.income-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.income-summary-pill {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.table-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.table-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+.table-accordion-summary strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.table-accordion-summary small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+.table-accordion[open] .chevron {
+  transform: rotate(180deg);
+}
+.table-accordion-body {
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.fire-progress-banner.compact-fp {
+  margin-bottom: 0;
+}
+.kpi-cell.is-emphasis .kpi-val {
+  color: var(--danger);
+}
+.kpi-cell.is-safe-val .kpi-val {
+  color: var(--emerald);
 }
 .mobile-bottom-nav {
   position: fixed;
@@ -1257,10 +1323,10 @@ input[type="range"] {
     <div class="header-inner">
       <div class="brand">
         <div class="brand-mark">
-          <img src="./icon-192.png" alt="FIRECalc HR ikona" class="brand-icon-img" />
+          <img src="./icon-192.png" alt="FIRE HR ikona" class="brand-icon-img" />
         </div>
         <div class="brand-text">
-          <h1>FIRECalc HR</h1>
+          <h1>FIRE HR</h1>
           <p class="brand-sub">Povijesna simulacija portfelja · EUR &amp; RH inflacija</p>
         </div>
       </div>
@@ -1274,39 +1340,14 @@ input[type="range"] {
   </header>
 
   <main class="app-shell">
-    <!-- Top FIRE Progress Strip (always visible on desktop right & mobile top) -->
-    <section class="fire-progress-banner" id="fire-progress-banner" aria-label="Napredak do financijske neovisnosti">
-      <div class="fp-top">
-        <div>
-          <span class="eyebrow">Napredak do FIRE (FI)</span>
-          <div class="fp-headline">
-            <span class="fp-pct mono" id="fp-percent">0,0 %</span>
-            <span class="fp-status-text" id="fp-status-text">do financijske neovisnosti</span>
-          </div>
-        </div>
-        <div class="fp-target-box">
-          <span class="fp-target-label">Ciljani FIRE portfelj</span>
-          <strong class="fp-target-val mono" id="fp-target-eur">0 €</strong>
-          <span class="fp-target-sub" id="fp-target-sub">po sigurnoj stopi</span>
-        </div>
-      </div>
-      <div class="fp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fp-bar-track">
-        <div class="fp-bar-fill" id="fp-bar-fill" style="width: 0%"></div>
-      </div>
-      <div class="fp-meta-row" id="fp-meta-row">
-        <span id="fp-gap-label">Nedostaje: —</span>
-        <span id="fp-projection-label"></span>
-      </div>
-    </section>
-
     <div class="layout-grid">
-      <!-- LEFT RAIL (Mobile Tab 1: Postavke) -->
+      <!-- LEFT RAIL (Mobile Tab 1: Unos) -->
       <aside class="panel-inputs" id="view-inputs" data-mobile-view="inputs">
         <!-- Card A: Basic Parameters -->
         <section class="card">
           <div class="card-head">
             <h2>1. Portfelj i mirovina</h2>
-            <span class="pill-subtle" id="current-wr-pill">6,00 % / god</span>
+            <span class="pill-subtle" id="current-wr-pill">4,80 % / god</span>
           </div>
 
           <!-- Current Portfolio -->
@@ -1318,13 +1359,13 @@ input[type="range"] {
             <div class="stepper-input">
               <button type="button" class="step-btn" data-step-target="input-portfolio" data-step-delta="-10000" aria-label="Smanji portfelj za 10.000 eura">−10k</button>
               <div class="input-unit-wrap">
-                <input type="number" id="input-portfolio" min="1000" max="50000000" step="1000" value="300000" inputmode="numeric" />
+                <input type="number" id="input-portfolio" min="0" step="1" value="300000" inputmode="numeric" placeholder="Upišite iznos u €" />
                 <span class="unit-suffix">€</span>
               </div>
               <button type="button" class="step-btn" data-step-target="input-portfolio" data-step-delta="10000" aria-label="Povećaj portfelj za 10.000 eura">+10k</button>
             </div>
             <div class="quick-chips" role="group" aria-label="Brzi odabir portfelja">
-              <button type="button" class="chip" data-preset-target="input-portfolio" data-preset-val="150000">150k €</button>
+              <button type="button" class="chip" data-preset-target="input-portfolio" data-preset-val="100000">100k €</button>
               <button type="button" class="chip" data-preset-target="input-portfolio" data-preset-val="300000">300k €</button>
               <button type="button" class="chip" data-preset-target="input-portfolio" data-preset-val="500000">500k €</button>
               <button type="button" class="chip" data-preset-target="input-portfolio" data-preset-val="750000">750k €</button>
@@ -1340,28 +1381,28 @@ input[type="range"] {
             <div class="stepper-input">
               <button type="button" class="step-btn" data-step-target="input-spending" data-step-delta="-1200" aria-label="Smanji godišnji trošak za 1.200 eura">−1,2k</button>
               <div class="input-unit-wrap">
-                <input type="number" id="input-spending" min="1200" max="1000000" step="600" value="14400" inputmode="numeric" />
+                <input type="number" id="input-spending" min="0" step="1" value="14400" inputmode="numeric" placeholder="Upišite trošak u €" />
                 <span class="unit-suffix">€/g</span>
               </div>
               <button type="button" class="step-btn" data-step-target="input-spending" data-step-delta="1200" aria-label="Povećaj godišnji trošak za 1.200 eura">+1,2k</button>
             </div>
           </div>
 
-          <!-- Retirement Duration -->
+          <!-- Retirement Duration (0-60, -1 / +1) -->
           <div class="field-group">
             <div class="field-label-row">
               <label for="input-years">Trajanje mirovine (godine)</label>
               <span class="field-hint mono" id="hint-years">30 god.</span>
             </div>
             <div class="stepper-input">
-              <button type="button" class="step-btn" data-step-target="input-years" data-step-delta="-5" aria-label="Smanji trajanje mirovine za 5 godina">−5</button>
+              <button type="button" class="step-btn" data-step-target="input-years" data-step-delta="-1" aria-label="Smanji trajanje mirovine za 1 godinu">−1</button>
               <div class="input-unit-wrap">
-                <input type="number" id="input-years" min="5" max="50" step="1" value="30" inputmode="numeric" />
+                <input type="number" id="input-years" min="0" max="60" step="1" value="30" inputmode="numeric" />
                 <span class="unit-suffix">god.</span>
               </div>
-              <button type="button" class="step-btn" data-step-target="input-years" data-step-delta="5" aria-label="Povećaj trajanje mirovine za 5 godina">+5</button>
+              <button type="button" class="step-btn" data-step-target="input-years" data-step-delta="1" aria-label="Povećaj trajanje mirovine za 1 godinu">+1</button>
             </div>
-            <input type="range" id="range-years" min="5" max="50" step="1" value="30" aria-label="Klizač trajanja mirovine" />
+            <input type="range" id="range-years" min="0" max="60" step="1" value="30" aria-label="Klizač trajanja mirovine" />
           </div>
 
           <!-- Optional Accumulation Phase -->
@@ -1385,7 +1426,7 @@ input[type="range"] {
                 <div class="field-group compact">
                   <label for="input-monthly-savings">Mjesečna štednja</label>
                   <div class="input-unit-wrap">
-                    <input type="number" id="input-monthly-savings" min="0" max="100000" step="100" value="0" inputmode="numeric" />
+                    <input type="number" id="input-monthly-savings" min="0" step="1" value="0" inputmode="numeric" />
                     <span class="unit-suffix">€/mj</span>
                   </div>
                 </div>
@@ -1397,14 +1438,13 @@ input[type="range"] {
           </details>
         </section>
 
-        <!-- Card B: Portfolio Allocation (Strict 100% control) -->
+        <!-- Card B: Portfolio Allocation (Strict 100% control, Acc ETFs only) -->
         <section class="card" id="allocation-card">
           <div class="card-head">
             <h2>2. Struktura portfelja</h2>
             <span class="total-badge is-valid mono" id="alloc-total-badge">100 %</span>
           </div>
 
-          <!-- Visual stacked bar -->
           <div class="alloc-stack-bar" aria-label="Vizualni omjer portfelja">
             <div class="bar-seg seg-etf" id="bar-seg-etf" style="width: 75%"></div>
             <div class="bar-seg seg-tbills" id="bar-seg-tbills" style="width: 20%"></div>
@@ -1416,26 +1456,26 @@ input[type="range"] {
             <button type="button" class="btn-inline-fix" id="btn-fill-100">Dopuni do 100 %</button>
           </div>
 
-          <!-- Bucket 1: Equity ETF -->
+          <!-- Bucket 1: Equity ETF (Accumulating only) -->
           <div class="bucket-box bucket-etf">
             <div class="bucket-top">
               <div class="bucket-title">
                 <span class="dot dot-etf" aria-hidden="true"></span>
-                <span>Dionički ETF (ticker)</span>
+                <span>Dionički ETF — samo akumulirajući (Acc)</span>
               </div>
               <span class="bucket-eur mono" id="eur-etf">225.000 €</span>
             </div>
 
             <div class="ticker-row">
-              <input type="text" id="input-ticker" value="VWCE" maxlength="14" placeholder="npr. VWCE, VGLA, IWDA" aria-label="Ticker europskog ETF-a" autocomplete="off" spellcheck="false" />
+              <input type="text" id="input-ticker" value="VWCE" maxlength="14" placeholder="npr. VWCE, VGLA, IWDA" aria-label="Ticker europskog akumulirajućeg ETF-a" autocomplete="off" spellcheck="false" />
               <button type="button" class="btn-secondary" id="btn-lookup-ticker">Primijeni</button>
             </div>
 
-            <div class="quick-chips ticker-chips" id="popular-ticker-chips" role="group" aria-label="Popularni europski ETF-ovi"></div>
+            <div class="quick-chips ticker-chips" id="popular-ticker-chips" role="group" aria-label="Popularni akumulirajući europski ETF-ovi"></div>
 
             <div class="etf-info-box" id="etf-info-box">
-              <div class="etf-info-name" id="etf-name">Vanguard FTSE All-World UCITS ETF (Acc)</div>
-              <div class="etf-info-meta" id="etf-meta">Indeks: FTSE All-World / MSCI ACWI · TER 0,14 %</div>
+              <div class="etf-info-name" id="etf-name">VWCE — Vanguard FTSE All-World UCITS ETF (Acc)</div>
+              <div class="etf-info-meta" id="etf-meta">Prati indeks FTSE All-World / MSCI ACWI; indeks postoji od 1987. (1970.–1987. MSCI World proxy) · ETF od 2019. · TER 0,14 %.</div>
             </div>
 
             <div class="etf-fallback-wrap" id="etf-fallback-wrap" hidden>
@@ -1461,7 +1501,7 @@ input[type="range"] {
               </div>
               <span class="bucket-eur mono" id="eur-tbills">60.000 €</span>
             </div>
-            <p class="bucket-desc">Državni trezorski zapisi (povijesni prinosi RH/EU, 2023.–2025.: ~2,7–3,7 %)</p>
+            <p class="bucket-desc">RH podaci od 1998. (1970.–1997. DEM proxy)</p>
             <div class="pct-control-row">
               <input type="range" id="range-tbills" min="0" max="100" step="1" value="20" aria-label="Postotak trezorskih zapisa" />
               <div class="pct-input-box">
@@ -1495,10 +1535,13 @@ input[type="range"] {
         <section class="card">
           <div class="card-head">
             <h2>3. Dodatni prihodi</h2>
-            <button type="button" class="btn-add-income" id="btn-add-income">+ Dodaj</button>
+            <div class="income-head-actions">
+              <span class="income-summary-pill" id="income-summary-pill" hidden>+0 €/g</span>
+              <button type="button" class="btn-add-income" id="btn-add-income">+ Dodaj</button>
+            </div>
           </div>
           <p class="card-desc">
-            Unesite mirovinu, najam ili druge godišnje prihode koji kreću u određenoj godini i smanjuju potrebno povlačenje iz portfelja.
+            Mirovina, najam ili drugi godišnji prihodi od odabrane godine smanjuju potrebno povlačenje iz portfelja i povećavaju šansu uspjeha.
           </p>
 
           <div id="income-list" class="income-list"></div>
@@ -1509,13 +1552,16 @@ input[type="range"] {
           </div>
         </section>
 
-        <!-- Mobile sticky jump bar inside Inputs tab -->
+        <!-- Mobile summary bar inside Unos tab -->
         <div class="mobile-jump-bar" id="mobile-jump-bar">
-          <div class="mjb-metrics">
-            <span>Uspjeh: <strong class="mono" id="mjb-success">—</strong></span>
-            <span>Sigurna stopa: <strong class="mono" id="mjb-swr">—</strong></span>
+          <p class="mjb-explain">Vjerojatnost da portfelj izdrži bez minusa i sigurna početna stopa povlačenja (1. god.):</p>
+          <div class="mjb-bottom">
+            <div class="mjb-metrics">
+              <span>Uspjeh: <strong class="mono" id="mjb-success">—</strong></span>
+              <span>Sigurna stopa: <strong class="mono" id="mjb-swr">—</strong></span>
+            </div>
+            <button type="button" class="btn-primary-sm" id="btn-jump-sim">Simulacija →</button>
           </div>
-          <button type="button" class="btn-primary-sm" id="btn-jump-sim">Pogledaj graf →</button>
         </div>
       </aside>
 
@@ -1524,8 +1570,8 @@ input[type="range"] {
         <!-- Desktop segmented tab switcher -->
         <nav class="desktop-tabs" role="tablist" aria-label="Rezultati simulacije">
           <button type="button" role="tab" aria-selected="true" class="dtab is-active" data-tab="simulation" id="dtab-simulation">
-            <span>Vjerojatnost uspjeha</span>
-            <small>Povijesni ciklusi i graf</small>
+            <span>Simulacija</span>
+            <small>Napredak do FIRE, uspjeh i graf</small>
           </button>
           <button type="button" role="tab" aria-selected="false" class="dtab" data-tab="swr" id="dtab-swr">
             <span>Sigurna stopa (SWR)</span>
@@ -1539,22 +1585,38 @@ input[type="range"] {
           <span>Podesite postotke ETF-a, trezorskih zapisa i gotovine na točno 100 % kako bi rezultati bili ažurirani.</span>
         </div>
 
-        <!-- TAB 1: SUCCESS PROBABILITY & CHART -->
+        <!-- TAB 2: SIMULATION & FIRE PROGRESS -->
         <div class="tab-panel is-active" id="view-simulation" data-mobile-view="simulation" role="tabpanel" aria-labelledby="dtab-simulation">
-          <!-- Explicit Strategy Rules Banner (requested by user) -->
+          <!-- FIRE Progress Card (ONLY in Simulacija — no longer repeated across every tab) -->
+          <section class="card fire-progress-banner compact-fp" id="fire-progress-banner" aria-label="Napredak do financijske neovisnosti">
+            <div class="fp-top">
+              <div>
+                <span class="eyebrow">Napredak do FIRE (FI)</span>
+                <div class="fp-headline">
+                  <span class="fp-pct mono" id="fp-percent">0,0 %</span>
+                  <span class="fp-status-text" id="fp-status-text">do financijske neovisnosti</span>
+                </div>
+              </div>
+              <div class="fp-target-box">
+                <span class="fp-target-label">Ciljani FIRE portfelj</span>
+                <strong class="fp-target-val mono" id="fp-target-eur">0 €</strong>
+                <span class="fp-target-sub" id="fp-target-sub">za 100 % uspjeh</span>
+              </div>
+            </div>
+            <div class="fp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fp-bar-track">
+              <div class="fp-bar-fill" id="fp-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="fp-meta-row" id="fp-meta-row">
+              <span id="fp-gap-label">Nedostaje: —</span>
+              <span id="fp-projection-label"></span>
+            </div>
+          </section>
+
+          <!-- Strategy Rules Banner (single concise line) -->
           <div class="rules-strip">
-            <div class="rule-item">
-              <span class="rule-label">Strategija:</span>
-              <strong>Bez rebalansiranja</strong>
-            </div>
-            <div class="rule-item">
-              <span class="rule-label">Redoslijed trošenja:</span>
-              <strong>1. Gotovina → 2. Trezorci → 3. ETF</strong>
-            </div>
-            <div class="rule-item">
-              <span class="rule-label">Povlačenje:</span>
-              <strong>Usklađeno s inflacijom RH (COLA)</strong>
-            </div>
+            <div class="rule-item"><strong>Bez rebalansiranja</strong></div>
+            <div class="rule-item"><span class="rule-label">Trošenje:</span> <strong>1. Gotovina → 2. Trezorci → 3. ETF</strong></div>
+            <div class="rule-item"><span class="rule-label">Povlačenje:</span> <strong>Usklađeno s inflacijom RH (COLA)</strong></div>
           </div>
 
           <!-- Success Rate Hero Card -->
@@ -1582,9 +1644,9 @@ input[type="range"] {
                 <strong class="kpi-val mono" id="kpi-median-end">—</strong>
                 <span class="kpi-note">u današnjim eurima</span>
               </div>
-              <div class="kpi-cell">
+              <div class="kpi-cell" id="kpi-worst-cell">
                 <span class="kpi-label">Najgori ciklus</span>
-                <strong class="kpi-val mono" id="kpi-worst-end">—</strong>
+                <strong class="kpi-val" id="kpi-worst-end">—</strong>
                 <span class="kpi-note" id="kpi-worst-year">—</span>
               </div>
               <div class="kpi-cell">
@@ -1613,56 +1675,51 @@ input[type="range"] {
             <div class="chart-stage" id="sim-chart-container"></div>
 
             <div class="chart-inspector" id="sim-chart-inspector">
-              Dodirnite ili pređite mišem preko grafikona za detalje po godini mirovine.
+              Dodirnite ili pređite preko grafikona za detalje po godini mirovine.
             </div>
           </section>
 
-          <!-- Year-by-year Audit Table -->
-          <section class="card">
-            <div class="card-head wrap-head">
+          <!-- Year-by-year Audit Table (collapsed by default for simplicity) -->
+          <details class="card table-accordion" id="audit-accordion">
+            <summary class="table-accordion-summary">
               <div>
-                <h2>Godišnji pregled trošenja sredstava</h2>
-                <p class="chart-subtitle">Prikazuje točan redoslijed: Gotovina → Trezorski zapisi → ETF (bez rebalansiranja)</p>
+                <strong>Prikaži godišnji pregled trošenja (opcionalno)</strong>
+                <small>Detaljna tablica: Gotovina → Trezorski zapisi → ETF po godinama</small>
               </div>
-              <div class="seg-toggle" role="group" aria-label="Odabir ciklusa za tablicu">
-                <button type="button" class="seg-btn is-active" id="btn-table-worst" data-table-cycle="worst">Najgori ciklus</button>
-                <button type="button" class="seg-btn" id="btn-table-median" data-table-cycle="median">Medijan</button>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="table-accordion-body">
+              <div class="card-head wrap-head">
+                <span class="chart-subtitle">Odabir ciklusa za tablicu</span>
+                <div class="seg-toggle" role="group" aria-label="Odabir ciklusa za tablicu">
+                  <button type="button" class="seg-btn is-active" id="btn-table-worst" data-table-cycle="worst">Najgori ciklus</button>
+                  <button type="button" class="seg-btn" id="btn-table-median" data-table-cycle="median">Medijan</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="audit-table">
+                  <thead>
+                    <tr>
+                      <th>God.</th>
+                      <th>Pov. god.</th>
+                      <th>Infl. RH</th>
+                      <th>Trošak</th>
+                      <th>Dod. prih.</th>
+                      <th>Gotovina</th>
+                      <th>Trezorci</th>
+                      <th>ETF</th>
+                      <th>Ukupno (real.)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-table-body"></tbody>
+                </table>
               </div>
             </div>
-            <div class="table-scroll">
-              <table class="data-table" id="audit-table">
-                <thead>
-                  <tr>
-                    <th>God.</th>
-                    <th>Pov. god.</th>
-                    <th>Infl. RH</th>
-                    <th>Trošak</th>
-                    <th>Dod. prih.</th>
-                    <th>Gotovina</th>
-                    <th>Trezorci</th>
-                    <th>ETF</th>
-                    <th>Ukupno (real.)</th>
-                  </tr>
-                </thead>
-                <tbody id="audit-table-body"></tbody>
-              </table>
-            </div>
-          </section>
+          </details>
         </div>
 
-        <!-- TAB 2: SAFE WITHDRAWAL RATE (SWR) -->
+        <!-- TAB 3: SAFE WITHDRAWAL RATE (SWR) — simplified -->
         <div class="tab-panel" id="view-swr" data-mobile-view="swr" role="tabpanel" aria-labelledby="dtab-swr">
-          <div class="rules-strip">
-            <div class="rule-item">
-              <span class="rule-label">Metoda povlačenja:</span>
-              <strong>Cost of Living Adjusted (COLA) — RH inflacija</strong>
-            </div>
-            <div class="rule-item">
-              <span class="rule-label">Kriterij uspjeha:</span>
-              <strong>Portfelj nikad ne ulazi u minus (0 €)</strong>
-            </div>
-          </div>
-
           <!-- Hero SWR Card -->
           <section class="card hero-card swr-hero">
             <div class="swr-hero-grid">
@@ -1672,6 +1729,7 @@ input[type="range"] {
                   <span class="hero-rate mono" id="swr-100-rate">—</span>
                   <span class="hero-verdict is-safe">Bez ijednog minusa</span>
                 </div>
+                <p class="hero-sub">Najviša stopa u 1. godini mirovine uz godišnje usklađivanje za inflaciju RH pri kojoj portfelj nikad ne ulazi u minus.</p>
                 <p class="hero-sub" id="swr-binding-note">—</p>
               </div>
               <div class="swr-amount-box">
@@ -1683,45 +1741,26 @@ input[type="range"] {
             </div>
           </section>
 
-          <!-- Probability Tiers -->
-          <section class="tier-grid" aria-label="Razine sigurnosti povlačenja">
-            <div class="card tier-card tier-100">
-              <span class="tier-badge">100 % uspjeh</span>
-              <strong class="tier-rate mono" id="tier-100-rate">—</strong>
-              <span class="tier-eur mono" id="tier-100-eur">—</span>
-              <span class="tier-desc">Sigurno u svim povijesnim ciklusima</span>
-            </div>
-            <div class="card tier-card tier-95">
-              <span class="tier-badge">95 % uspjeh</span>
-              <strong class="tier-rate mono" id="tier-95-rate">—</strong>
-              <span class="tier-eur mono" id="tier-95-eur">—</span>
-              <span class="tier-desc">Umjereno konzervativno</span>
-            </div>
-            <div class="card tier-card tier-90">
-              <span class="tier-badge">90 % uspjeh</span>
-              <strong class="tier-rate mono" id="tier-90-rate">—</strong>
-              <span class="tier-eur mono" id="tier-90-eur">—</span>
-              <span class="tier-desc">Uz fleksibilnost potrošnje u krizama</span>
-            </div>
-          </section>
-
-          <!-- SWR Curve Chart -->
+          <!-- Interactive SWR Curve Chart (90% / 95% / 100% read directly on graph) -->
           <section class="card chart-card">
             <div class="card-head">
               <div>
                 <h2>Stopa povlačenja vs. vjerojatnost uspjeha</h2>
-                <p class="chart-subtitle">Usporedba vaše trenutne stope sa sigurnim pragom (COLA + RH inflacija)</p>
+                <p class="chart-subtitle">Dodirnite ili pređite preko grafikona za točan postotak uspjeha (uključujući 90 % i 95 %)</p>
               </div>
             </div>
             <div class="chart-stage" id="swr-chart-container"></div>
+            <div class="chart-inspector" id="swr-chart-inspector">
+              Dodirnite ili pređite preko krivulje za očitavanje stope, godišnjeg/mjesečnog iznosa i postotka uspjeha.
+            </div>
           </section>
 
-          <!-- Portfolio Mix Comparison Matrix -->
+          <!-- Simplified Portfolio Mix Comparison Matrix (3 columns) -->
           <section class="card">
             <div class="card-head">
               <div>
-                <h2>Usporedba kombinacija portfelja (bez rebalansiranja)</h2>
-                <p class="chart-subtitle">Kako omjer ETF / Trezorski zapisi / Gotovina utječe na sigurnu stopu</p>
+                <h2>Usporedba struktura portfelja</h2>
+                <p class="chart-subtitle">Bez rebalansiranja · 100 % sigurna stopa (SWR)</p>
               </div>
             </div>
             <div class="table-scroll">
@@ -1730,9 +1769,7 @@ input[type="range"] {
                   <tr>
                     <th>Struktura portfelja</th>
                     <th>100 % SWR</th>
-                    <th>90 % SWR</th>
                     <th>Sigurno / god</th>
-                    <th>Najteža god.</th>
                   </tr>
                 </thead>
                 <tbody id="swr-comparison-body"></tbody>
@@ -1746,11 +1783,10 @@ input[type="range"] {
           <summary>Metodologija, izvori podataka i napomene</summary>
           <div class="methodology-body">
             <ul>
-              <li><strong>Povijesni raspon (1970.–2025., 56 godina):</strong> Koristi godišnje nominalne ukupne prinose dioničkih indeksa u EUR (s reinvestiranim dividendama, umanjene za TER ETF-a). Kada su dostupni stvarni godišnji EUR prinosi odabranog ETF-a, oni zamjenjuju indeks za te godine.</li>
-              <li><strong>Inflacija u Republici Hrvatskoj (COLA):</strong> Od 1998. do 2025. koriste se stvarne godišnje stope inflacije u RH (DZS / Eurostat HICP, uključujući 10,7 % u 2022., 8,4 % u 2023., 4,0 % u 2024. i 4,4 % u 2025.). Za razdoblje 1970.–1997. koristi se zapadnonjemački/DEM indeks potrošačkih cijena kao monetarno sidro kune i eura.</li>
-              <li><strong>Trezorski zapisi MF RH i gotovina:</strong> Trezorski zapisi koriste povijesne prinose 364-dnevnih trezorskih zapisa Ministarstva financija RH / HNB (od 1998.) te DEM kratkoročnih državnih zapisa (1970.–1997.). Gotovina se modelira s 0 % nominalnog prinosa.</li>
-              <li><strong>Pravila povlačenja:</strong> Sredstva se uvijek troše redoslijedom <strong>1. Gotovina → 2. Trezorski zapisi → 3. Dionički ETF</strong>, strogo <strong>bez rebalansiranja</strong>. Uspjeh znači da portfelj u nijednoj godini mirovine nije ušao u minus (&lt; 0 €).</li>
-              <li><strong>Napomena:</strong> Povijesni prinosi nisu jamstvo budućih rezultata. Kalkulator služi u informativne i edukativne svrhe te ne predstavlja investicijski ili porezni savjet.</li>
+              <li><strong>ETF-ovi i indeksi (1970.–2025.):</strong> Koriste se samo akumulirajući (Acc) ETF-ovi. Za razdoblje prije osnutka ETF-a koriste se povijesni ukupni prinosi pripadajućeg indeksa u EUR (umanjeni za TER fonda), a za godine prije osnutka samog indeksa njegov dugoročni tržišni proxy.</li>
+              <li><strong>Inflacija u RH i trezorski zapisi:</strong> Od 1998. do 2025. koriste se stvarni podaci za RH (DZS / Eurostat HICP inflacija i prinosi trezorskih zapisa MF RH / HNB). Za 1970.–1997. koristi se njemački DEM proxy kao monetarno sidro kune i eura.</li>
+              <li><strong>Pravila povlačenja:</strong> Gotovina (0 % nominalno) → Trezorski zapisi → Dionički ETF, strogo <strong>bez rebalansiranja</strong>. Za horizon 57–60 godina simulacija kružno nastavlja povijesne nizove nakon 2025.</li>
+              <li><strong>Napomena:</strong> Povijesni prinosi nisu jamstvo budućih rezultata. Kalkulator služi u edukativne svrhe i nije investicijski savjet.</li>
             </ul>
           </div>
         </details>
@@ -1768,7 +1804,7 @@ input[type="range"] {
         <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
         <line x1="17" y1="16" x2="23" y2="16"></line>
       </svg>
-      <span>Postavke</span>
+      <span>Unos</span>
     </button>
     <button type="button" class="mnav-btn" data-mobile-tab="simulation" id="mnav-simulation">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1786,64 +1822,70 @@ input[type="range"] {
   </nav>
 
   <script>
-(()=>{var m=Array.from({length:56},(Q,j)=>1970+j),GJ={1970:3.4,1971:5.2,1972:5.5,1973:7,1974:7,1975:5.9,1976:4.3,1977:3.7,1978:2.7,1979:4.1,1980:5.4,1981:6.3,1982:5.3,1983:3.3,1984:2.4,1985:2.1,1986:-0.1,1987:0.2,1988:1.3,1989:2.8,1990:2.7,1991:3.6,1992:5.1,1993:4.5,1994:2.7,1995:1.7,1996:1.4,1997:1.9,1998:5.7,1999:4,2000:4.6,2001:3.8,2002:1.7,2003:1.8,2004:2.1,2005:3.3,2006:3.2,2007:2.9,2008:6.1,2009:2.4,2010:1.1,2011:2.3,2012:3.4,2013:2.2,2014:-0.2,2015:-0.5,2016:-1.1,2017:1.1,2018:1.5,2019:0.8,2020:0.1,2021:2.6,2022:10.7,2023:8.4,2024:4,2025:4.4},zJ={1970:7.5,1971:6,1972:4.5,1973:8.5,1974:8.2,1975:4.5,1976:4,1977:4.1,1978:3.5,1979:5.8,1980:8.8,1981:11.2,1982:8.2,1983:5.6,1984:5.8,1985:5.2,1986:4.5,1987:3.8,1988:4.2,1989:6.8,1990:8.4,1991:9.1,1992:9.2,1993:6.8,1994:5.2,1995:4.4,1996:3.3,1997:3.3,1998:9.5,1999:10.2,2000:7.5,2001:6.2,2002:3.8,2003:3.7,2004:4.2,2005:4.1,2006:3.8,2007:4.3,2008:5.8,2009:6.8,2010:4.3,2011:4.4,2012:3.9,2013:2.6,2014:1.7,2015:1.4,2016:0.9,2017:0.4,2018:0.1,2019:0.08,2020:0.05,2021:0.02,2022:0.4,2023:3.65,2024:3.45,2025:2.65},MJ=Object.fromEntries(m.map((Q)=>[Q,0])),OJ={1970:-2.8,1971:6.9,1972:20.3,1973:-27.7,1974:-32.6,1975:44.3,1976:3.2,1977:-9.8,1978:1.6,1979:6.5,1980:45.2,1981:9.7,1982:16.5,1983:39.8,1984:20.6,1985:9.7,1986:12.1,1987:-5.4,1988:38.8,1989:11.4,1990:-26.5,1991:20.1,1992:1,1993:31.3,1994:-5.5,1995:12.1,1996:22.9,1997:33.8,1998:16.3,1999:45.3,2000:-6.8,2001:-12.1,2002:-32,2003:10.7,2004:6.5,2005:26.2,2006:7.4,2007:-1.7,2008:-37.6,2009:25.9,2010:19.5,2011:-2.4,2012:14,2013:21.2,2014:19.5,2015:10.4,2016:10.7,2017:7.5,2018:-4.1,2019:30,2020:6.3,2021:31.1,2022:-12.8,2023:19.6,2024:26.6,2025:9.8},t={...OJ,1988:39.4,1989:14.2,1990:-25.8,1991:23.1,1992:2.3,1993:36.1,1994:-6,1995:10.4,1996:21.8,1997:30.2,1998:13.5,1999:47.9,2000:-7.9,2001:-11.5,2002:-31.1,2003:12.1,2004:7.3,2005:27.6,2006:8.6,2007:0.7,2008:-39.2,2009:30.4,2010:20.5,2011:-4.2,2012:14.3,2013:17.5,2014:18.6,2015:8.8,2016:11.1,2017:8.9,2018:-4.8,2019:28.9,2020:6.7,2021:27.5,2022:-13,2023:18.1,2024:25.3,2025:10.4},EJ=Object.fromEntries(m.map((Q)=>{let j=t[Q],J={1975:2.2,1976:1.5,1977:1.8,1978:1.4,1979:2.1,1980:1.5,1999:1.1,2000:1.4,2001:1.2,2002:1.1,2003:2.6,2004:1.4,2008:-0.9,2009:2.2,2010:1.6,2013:0.9,2016:0.7,2018:-0.6,2019:-0.4,2020:0.3,2021:-0.4,2022:-0.4,2023:-0.5,2024:-1.1,2025:0.3}[Q]??0.25;return[Q,Number((j+J).toFixed(2))]})),WJ={1970:3.1,1971:2.2,1972:16.2,1973:-27.4,1974:-34.2,1975:48.2,1976:11.4,1977:-16.8,1978:-6.9,1979:12.1,1980:50.8,1981:9.2,1982:28.4,1983:40.3,1984:22.8,1985:2.4,1986:-6.1,1987:-14.2,1988:31.1,1989:25.1,1990:-14.4,1991:31.5,1992:14.3,1993:17.9,1994:-8.9,1995:27.6,1996:32.8,1997:54.4,1998:20.1,1999:41.3,2000:-2.7,2001:-6.9,2002:-33.7,2003:6.7,2004:2.7,2005:20.8,2006:3.4,2007:-5.1,2008:-33.6,2009:22.4,2010:22.7,2011:5,2012:13.7,2013:26.2,2014:29,2015:12.6,2016:14.9,2017:6.7,2018:0,2019:33.4,2020:8.2,2021:37.9,2022:-13.1,2023:21.7,2024:33,2025:6.2},RJ={...WJ,1986:-16.5,1987:-9.8,1988:28.5,1989:21,1990:-21.2,1991:66,1992:16.5,1993:19.2,1994:-9.6,1995:32.8,1996:53.6,1997:40.5,1998:73.1,1999:134.8,2000:-32.2,2001:-28.9,2002:-47.2,2003:24.4,2004:2.5,2005:17.5,2006:-4.2,2007:7.4,2008:-38.7,2009:49.6,2010:28.4,2011:6.7,2012:16.1,2013:30.6,2014:35.6,2015:21.9,2016:10.2,2017:16.4,2018:4.5,2019:41.3,2020:36.1,2021:37,2022:-28.2,2023:49.3,2024:33.9,2025:8.9},SJ={1970:-9.5,1971:11.2,1972:16.8,1973:-20.4,1974:-24.1,1975:38.4,1976:-7.5,1977:6.8,1978:12.4,1979:8.1,1980:24.5,1981:-3.2,1982:10.6,1983:32.1,1984:15.8,1985:43.2,1986:17.5,1987:-14.8,1988:29.4,1989:23.8,1990:-14.6,1991:13.7,1992:1.5,1993:36.2,1994:-5.8,1995:14.9,1996:25.4,1997:37.8,1998:21.6,1999:34.4,2000:-2.4,2001:-15.6,2002:-30.4,2003:15.1,2004:12.2,2005:26.1,2006:19.6,2007:2.7,2008:-43.6,2009:31.6,2010:11.1,2011:-8.1,2012:17.3,2013:19.8,2014:6.8,2015:8.2,2016:2.6,2017:10.2,2018:-10.6,2019:26,2020:-3.3,2021:25.1,2022:-9.5,2023:15.8,2024:8.6,2025:14.5},bJ={...OJ,1988:44.5,1989:52.8,1990:-19.8,1991:58.2,1992:17.5,1993:84.2,1994:-16.8,1995:-11.4,1996:10.6,1997:-1.8,1998:-30.2,1999:93.4,2000:-25.8,2001:2.8,2002:-20.6,2003:29.8,2004:16.5,2005:54,2006:18.2,2007:25.8,2008:-50.9,2009:72.9,2010:27.1,2011:-15.7,2012:16.4,2013:-6.8,2014:11.4,2015:-5.2,2016:14.5,2017:20.6,2018:-10.3,2019:20.6,2020:8.5,2021:4.9,2022:-14.9,2023:6.1,2024:14.7,2025:13.8},QJ={1970:6.8,1971:8.4,1972:4.9,1973:2.8,1974:6.1,1975:10.2,1976:11.4,1977:9.8,1978:4.2,1979:1.8,1980:3.1,1981:7.4,1982:18.2,1983:6.5,1984:11.8,1985:12.6,1986:8.9,1987:3.9,1988:6.2,1989:2.8,1990:4.5,1991:11.2,1992:10.4,1993:13.2,1994:-3.2,1995:14.6,1996:7.8,1997:7.4,1998:9.2,1999:-1.8,2000:7.6,2001:5.8,2002:8.9,2003:3.8,2004:5.6,2005:3.1,2006:1.5,2007:3.6,2008:5.8,2009:4.8,2010:4.1,2011:5.2,2012:5.5,2013:-0.4,2014:7.4,2015:0.7,2016:2.4,2017:1,2018:-1.1,2019:5.1,2020:4.2,2021:-2.2,2022:-13.3,2023:4.7,2024:1.6,2025:3.4};function KJ(Q,j,J){let q=1-J;return Object.fromEntries(m.map((K)=>[K,Number((Q[K]*J+j[K]*q).toFixed(2))]))}var R={ALL_WORLD:{key:"ALL_WORLD",name:"FTSE All-World / MSCI ACWI (EUR)",shortName:"Globalni dionički (All-World)",returns:t},GLOBAL_ALL_CAP:{key:"GLOBAL_ALL_CAP",name:"FTSE Global All Cap (EUR)",shortName:"Globalni All-Cap (Large+Mid+Small)",returns:EJ},DEV_WORLD:{key:"DEV_WORLD",name:"MSCI World (EUR)",shortName:"Razvijena tržišta (MSCI World)",returns:OJ},SP500:{key:"SP500",name:"S&P 500 Net Total Return (EUR)",shortName:"SAD — S&P 500",returns:WJ},NASDAQ100:{key:"NASDAQ100",name:"NASDAQ-100 Total Return (EUR)",shortName:"SAD Tehnologija — NASDAQ-100",returns:RJ},EUROPE:{key:"EUROPE",name:"STOXX Europe 600 / MSCI Europe (EUR)",shortName:"Europske dionice (Europe 600)",returns:SJ},EMERGING:{key:"EMERGING",name:"MSCI Emerging Markets (EUR)",shortName:"Tržišta u razvoju (EM)",returns:bJ},GLOBAL_BOND:{key:"GLOBAL_BOND",name:"Global Aggregate Bond (EUR-Hedged)",shortName:"Globalne obveznice (EUR Hedged)",returns:QJ},LS_80:{key:"LS_80",name:"Vanguard LifeStrategy 80% Equity (EUR)",shortName:"80% Dionice / 20% Obveznice",returns:KJ(t,QJ,0.8)},LS_60:{key:"LS_60",name:"Vanguard LifeStrategy 60% Equity (EUR)",shortName:"60% Dionice / 40% Obveznice",returns:KJ(t,QJ,0.6)},LS_40:{key:"LS_40",name:"Vanguard LifeStrategy 40% Equity (EUR)",shortName:"40% Dionice / 60% Obveznice",returns:KJ(t,QJ,0.4)}},s={VWCE:{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF (Acc)",isin:"IE00BK5BQT80",ter:0.14,indexKey:"ALL_WORLD",yahooSymbol:"VWCE.DE",category:"Globalni dionički"},VGLA:{ticker:"VGLA",name:"Vanguard FTSE Global All-Cap UCITS ETF (Acc)",isin:"IE000VAHT5T0",ter:0.07,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"VGLA.DE",category:"Globalni All-Cap"},VALL:{ticker:"VALL",name:"Vanguard FTSE Global All-Cap UCITS ETF (Acc)",isin:"IE000VAHT5T0",ter:0.07,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"VALL.AS",category:"Globalni All-Cap"},VGWL:{ticker:"VGWL",name:"Vanguard FTSE All-World UCITS ETF (Dist)",isin:"IE00B3RBWM25",ter:0.14,indexKey:"ALL_WORLD",yahooSymbol:"VGWL.DE",category:"Globalni dionički"},FWRA:{ticker:"FWRA",name:"Invesco FTSE All-World UCITS ETF (Acc)",isin:"IE000716YHJ7",ter:0.15,indexKey:"ALL_WORLD",yahooSymbol:"FWIA.DE",category:"Globalni dionički"},WEBN:{ticker:"WEBN",name:"Amundi Prime All Country World UCITS ETF (Acc)",isin:"IE0003XJA0J9",ter:0.07,indexKey:"ALL_WORLD",yahooSymbol:"WEBN.DE",category:"Globalni dionički"},SPYI:{ticker:"SPYI",name:"SPDR MSCI ACWI IMI UCITS ETF (Acc)",isin:"IE00B3YLTY66",ter:0.17,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"SPYI.DE",category:"Globalni All-Cap"},IWDA:{ticker:"IWDA",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,indexKey:"DEV_WORLD",yahooSymbol:"IWDA.AS",category:"Razvijena tržišta"},EUNL:{ticker:"EUNL",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,indexKey:"DEV_WORLD",yahooSymbol:"EUNL.DE",category:"Razvijena tržišta"},SWDA:{ticker:"SWDA",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,indexKey:"DEV_WORLD",yahooSymbol:"SWDA.MI",category:"Razvijena tržišta"},VHVE:{ticker:"VHVE",name:"Vanguard FTSE Developed World UCITS ETF (Acc)",isin:"IE00BK5BQV03",ter:0.12,indexKey:"DEV_WORLD",yahooSymbol:"VHVE.DE",category:"Razvijena tržišta"},SXR8:{ticker:"SXR8",name:"iShares Core S&P 500 UCITS ETF (Acc)",isin:"IE00B5BMR087",ter:0.07,indexKey:"SP500",yahooSymbol:"SXR8.DE",category:"SAD S&P 500"},CSPX:{ticker:"CSPX",name:"iShares Core S&P 500 UCITS ETF (Acc)",isin:"IE00B5BMR087",ter:0.07,indexKey:"SP500",yahooSymbol:"CSPX.AS",category:"SAD S&P 500"},VUAA:{ticker:"VUAA",name:"Vanguard S&P 500 UCITS ETF (Acc)",isin:"IE00BFMXXD54",ter:0.07,indexKey:"SP500",yahooSymbol:"VUAA.DE",category:"SAD S&P 500"},SPYL:{ticker:"SPYL",name:"SPDR S&P 500 UCITS ETF (Acc)",isin:"IE000XZSV718",ter:0.03,indexKey:"SP500",yahooSymbol:"SPYL.DE",category:"SAD S&P 500"},SXRV:{ticker:"SXRV",name:"iShares NASDAQ 100 UCITS ETF (Acc)",isin:"IE00B53SZB19",ter:0.3,indexKey:"NASDAQ100",yahooSymbol:"SXRV.DE",category:"SAD NASDAQ-100"},EQQQ:{ticker:"EQQQ",name:"Invesco EQQQ NASDAQ-100 UCITS ETF",isin:"IE0032077012",ter:0.3,indexKey:"NASDAQ100",yahooSymbol:"EQQQ.DE",category:"SAD NASDAQ-100"},EXSA:{ticker:"EXSA",name:"iShares STOXX Europe 600 UCITS ETF",isin:"DE0002635307",ter:0.2,indexKey:"EUROPE",yahooSymbol:"EXSA.DE",category:"Europa"},MEUD:{ticker:"MEUD",name:"Amundi Core STOXX Europe 600 UCITS ETF (Acc)",isin:"LU0908500753",ter:0.07,indexKey:"EUROPE",yahooSymbol:"MEUD.PA",category:"Europa"},IS3N:{ticker:"IS3N",name:"iShares Core MSCI EM IMI UCITS ETF (Acc)",isin:"IE00BKM4GZ66",ter:0.18,indexKey:"EMERGING",yahooSymbol:"IS3N.DE",category:"Tržišta u razvoju"},EMIM:{ticker:"EMIM",name:"iShares Core MSCI EM IMI UCITS ETF (Acc)",isin:"IE00BKM4GZ66",ter:0.18,indexKey:"EMERGING",yahooSymbol:"EMIM.AS",category:"Tržišta u razvoju"},V80A:{ticker:"V80A",name:"Vanguard LifeStrategy 80% Equity UCITS ETF (Acc)",isin:"IE00BMVB5R75",ter:0.25,indexKey:"LS_80",yahooSymbol:"V80A.DE",category:"Mješoviti 80/20"},V60A:{ticker:"V60A",name:"Vanguard LifeStrategy 60% Equity UCITS ETF (Acc)",isin:"IE00BMVB5P51",ter:0.25,indexKey:"LS_60",yahooSymbol:"V60A.DE",category:"Mješoviti 60/40"},V40A:{ticker:"V40A",name:"Vanguard LifeStrategy 40% Equity UCITS ETF (Acc)",isin:"IE00BMVB5M21",ter:0.25,indexKey:"LS_40",yahooSymbol:"V40A.DE",category:"Mješoviti 40/60"},VAGF:{ticker:"VAGF",name:"Vanguard Global Aggregate Bond UCITS ETF (EUR Hedged)",isin:"IE00BG47KH54",ter:0.1,indexKey:"GLOBAL_BOND",yahooSymbol:"VAGF.DE",category:"Globalne obveznice"}},FJ=["VWCE","VGLA","IWDA","SXR8","WEBN","V80A","EXSA"];var I=new Date().getFullYear();function LJ(Q="ALL_WORLD",j=0.14,J=null){let q=R[Q]||R.ALL_WORLD,K={};for(let z of m)if(J&&typeof J[z]==="number"&&Number.isFinite(J[z]))K[z]=J[z];else K[z]=Number((q.returns[z]-j).toFixed(2));return K}function _J({etfPct:Q,tbillsPct:j,cashPct:J,etfSeries:q}){let K=m.map((G)=>{let M=GJ[G]/100;return(1+(Q/100*(q[G]/100)+j/100*(zJ[G]/100)+J/100*(MJ[G]/100)))/(1+M)-1}),z=K.reduce((G,M)=>G*(1+M),1);return Math.pow(z,1/K.length)-1}function NJ({currentPortfolio:Q,yearsToRetirement:j,monthlySavings:J,realAnnualReturn:q}){let K=Math.max(0,Math.floor(j||0)),z=Math.max(0,Number(J)||0)*12,G=Math.max(0,Number(Q)||0),M=[{yearOffset:0,calendarYear:I,realBalance:G}];for(let O=1;O<=K;O++)G=G*(1+q)+z*(1+q*0.5),M.push({yearOffset:O,calendarYear:I+O,realBalance:Math.round(G)});return{projectedPortfolio:Math.round(G),path:M}}function kJ({currentPortfolio:Q,targetPortfolio:j,monthlySavings:J,realAnnualReturn:q}){if(j<=0)return 0;if(Q>=j)return 0;let K=Math.max(0,Number(J)||0)*12;if(K<=0&&q<=0)return null;let z=Math.max(0,Q),G=Math.max(0.0001,q);for(let M=1;M<=80;M++)if(z=z*(1+G)+K*(1+G*0.5),z>=j)return M;return null}function PJ({startHistYear:Q,retirementYears:j,startPortfolio:J,initialAnnualWithdrawal:q,etfPct:K,tbillsPct:z,cashPct:G,etfSeries:M,extraIncomes:O=[],retirementStartCalYear:D=I}){let H=J*(G/100),F=J*(z/100),N=J*(K/100),U=1,L=!1,k=null,g=[];for(let W=0;W<j;W++){let w=Q+W,f=D+W,u=GJ[w]??2.5,h=u/100,T=M[w]??7,x=zJ[w]??2.5,S=MJ[w]??0,X=q*U,y=0;for(let C of O){let e=Number(C.annualAmount)||0,i=Number(C.startYear)||D,l=C.endYear?Number(C.endYear):1/0;if(e>0&&f>=i&&f<=l){let yJ=C.inflationAdjusted!==!1?U:1;y+=e*yJ}}let Y=X-y,b=0,v=0,p=0,B=0;if(!L){if(Y>0){let C=Y;if(b=Math.min(H,C),H-=b,C-=b,C>0.000001)v=Math.min(F,C),F-=v,C-=v;if(C>0.000001)p=Math.min(N,C),N-=p,C-=p;if(C>0.5)L=!0,k=W+1,B=C,H=0,F=0,N=0}else if(Y<0)H+=-Y}if(!L)H=Math.max(0,H*(1+S/100)),F=Math.max(0,F*(1+x/100)),N=Math.max(0,N*(1+T/100));U*=1+h;let E=H+F+N,d=E/U;g.push({yearIndex:W+1,histYear:w,calYear:f,inflationPct:u,etfReturnPct:T,tbillReturnPct:x,grossSpendingReal:Math.round(X/(U/(1+h))),grossSpendingNominal:Math.round(X),extraIncomeReal:Math.round(y/(U/(1+h))),fromCashReal:Math.round(b/(U/(1+h))),fromTbillsReal:Math.round(v/(U/(1+h))),fromEtfReal:Math.round(p/(U/(1+h))),realCash:Math.round(H/U),realTbills:Math.round(F/U),realEtf:Math.round(N/U),realTotal:Math.round(d),nominalTotal:Math.round(E),failed:L,shortfallReal:Math.round(B/(U/(1+h)))})}let $=g[g.length-1];return{startHistYear:Q,endHistYear:Q+j-1,succeeded:!L,failYear:k,finalRealTotal:$?$.realTotal:0,finalNominalTotal:$?$.nominalTotal:0,timeline:g}}function n(Q,j){if(!Q.length)return 0;let J=(Q.length-1)*j,q=Math.floor(J),K=Math.ceil(J);if(q===K)return Q[q];return Q[q]+(Q[K]-Q[q])*(J-q)}function c({retirementYears:Q,startPortfolio:j,initialAnnualWithdrawal:J,etfPct:q,tbillsPct:K,cashPct:z,etfSeries:G,extraIncomes:M=[],retirementStartCalYear:O=I}){let D=m.length,H=Math.max(1,Math.min(D,Math.floor(Q))),F=m[0],N=m[m.length-1]-H+1,U=[];for(let T=F;T<=N;T++)U.push(PJ({startHistYear:T,retirementYears:H,startPortfolio:j,initialAnnualWithdrawal:J,etfPct:q,tbillsPct:K,cashPct:z,etfSeries:G,extraIncomes:M,retirementStartCalYear:O}));let L=U.length,k=U.filter((T)=>T.succeeded).length,g=L>0?k/L*100:0,$=[...U].sort((T,x)=>{if(T.succeeded!==x.succeeded)return T.succeeded?1:-1;if(!T.succeeded&&!x.succeeded&&T.failYear!==x.failYear)return T.failYear-x.failYear;return T.finalRealTotal-x.finalRealTotal}),W=$[0]||null,w=$[Math.floor($.length/2)]||null,f=$[$.length-1]||null,u=[{yearIndex:0,min:Math.round(j),p10:Math.round(j),p25:Math.round(j),median:Math.round(j),p75:Math.round(j),p90:Math.round(j),max:Math.round(j)}];for(let T=0;T<H;T++){let x=U.map((S)=>S.timeline[T].realTotal).sort((S,X)=>S-X);u.push({yearIndex:T+1,min:Math.round(x[0]),p10:Math.round(n(x,0.1)),p25:Math.round(n(x,0.25)),median:Math.round(n(x,0.5)),p75:Math.round(n(x,0.75)),p90:Math.round(n(x,0.9)),max:Math.round(x[x.length-1])})}let h=U.map((T)=>T.finalRealTotal).sort((T,x)=>T-x);return{totalCycles:L,succeededCycles:k,failedCycles:L-k,successRate:Number(g.toFixed(1)),initialWithdrawalRate:j>0?Number((J/j*100).toFixed(2)):0,medianEndingReal:Math.round(n(h,0.5)),worstEndingReal:Math.round(h[0]??0),bestEndingReal:Math.round(h[h.length-1]??0),worstCycle:W,medianCycle:w,bestCycle:f,envelopes:u,cycles:U}}function a({retirementYears:Q,startPortfolio:j,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G=[],retirementStartCalYear:M=I,targetSuccessPct:O=100}){let D=Math.max(1000,j||1e5),H=0.001,F=0.2,N=H,U=null;for(let $=0;$<24;$++){let W=(H+F)/2,w=c({retirementYears:Q,startPortfolio:D,initialAnnualWithdrawal:D*W,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M});if(w.successRate>=O-0.000001)N=W,U=w,H=W;else F=W}let L=Math.floor(N*1e4)/100,k=c({retirementYears:Q,startPortfolio:D,initialAnnualWithdrawal:D*(L/100),etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M}),g=c({retirementYears:Q,startPortfolio:D,initialAnnualWithdrawal:D*((L+0.15)/100),etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M});return{ratePct:L,annualEur:Math.round(D*(L/100)),monthlyEur:Math.round(D*(L/100)/12),achievedSuccessRate:k.successRate,bindingCycleYear:g.worstCycle?g.worstCycle.startHistYear:k.worstCycle?.startHistYear??null,worstCycle:k.worstCycle,medianEndingReal:k.medianEndingReal}}function TJ({retirementYears:Q,annualSpending:j,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G=[],retirementStartCalYear:M=I}){if(!j||j<=0)return 0;if(c({retirementYears:Q,startPortfolio:0,initialAnnualWithdrawal:j,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M}).successRate>=100)return 0;let D=0,H=Math.max(j*Q*1.5,j*60);for(let F=0;F<24;F++){let N=(D+H)/2;if(c({retirementYears:Q,startPortfolio:N,initialAnnualWithdrawal:j,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M}).successRate>=100)H=N;else D=N}return Math.ceil(H/100)*100}function xJ({retirementYears:Q,startPortfolio:j,etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G=[],retirementStartCalYear:M=I,swr100Pct:O=3.5}){let D=Math.max(1,Math.floor((O-1.5)*2)/2),H=Math.min(12,Math.max(7,Math.ceil((O+3.5)*2)/2)),F=[],N=0.25;for(let U=D;U<=H+0.000001;U+=0.25){let L=Number(U.toFixed(2)),k=c({retirementYears:Q,startPortfolio:Math.max(1000,j||1e5),initialAnnualWithdrawal:Math.max(1000,j||1e5)*(L/100),etfPct:J,tbillsPct:q,cashPct:K,etfSeries:z,extraIncomes:G,retirementStartCalYear:M});F.push({ratePct:L,successRate:k.successRate})}return F}function gJ({retirementYears:Q,startPortfolio:j,currentAlloc:J,etfSeries:q,extraIncomes:K=[],retirementStartCalYear:z=I}){let G=[{label:"Vaš portfelj",etfPct:J.etfPct,tbillsPct:J.tbillsPct,cashPct:J.cashPct,isCurrent:!0},{label:"100% ETF",etfPct:100,tbillsPct:0,cashPct:0},{label:"80% ETF / 15% Trez. / 5% Cash",etfPct:80,tbillsPct:15,cashPct:5},{label:"70% ETF / 20% Trez. / 10% Cash",etfPct:70,tbillsPct:20,cashPct:10},{label:"50% ETF / 40% Trez. / 10% Cash",etfPct:50,tbillsPct:40,cashPct:10}],M=[];for(let O of G)if(!M.find((H)=>H.etfPct===O.etfPct&&H.tbillsPct===O.tbillsPct&&H.cashPct===O.cashPct))M.push(O);return M.map((O)=>{let D=a({retirementYears:Q,startPortfolio:j,etfPct:O.etfPct,tbillsPct:O.tbillsPct,cashPct:O.cashPct,etfSeries:q,extraIncomes:K,retirementStartCalYear:z,targetSuccessPct:100}),H=a({retirementYears:Q,startPortfolio:j,etfPct:O.etfPct,tbillsPct:O.tbillsPct,cashPct:O.cashPct,etfSeries:q,extraIncomes:K,retirementStartCalYear:z,targetSuccessPct:90});return{...O,swr100:D.ratePct,swr90:H.ratePct,annualSafeEur:D.annualEur,bindingYear:D.bindingCycleYear}})}function o(Q){let j=Math.round(Number(Q)||0);if(Math.abs(j)>=1e6)return`${(j/1e6).toLocaleString("hr-HR",{maximumFractionDigits:2})}M €`;if(Math.abs(j)>=1e4)return`${Math.round(j/1000).toLocaleString("hr-HR")}k €`;return`${j.toLocaleString("hr-HR")} €`}function _(Q){return`${Math.round(Number(Q)||0).toLocaleString("hr-HR")} €`}function $J(Q,j,J,q){let G={top:18,right:18,bottom:34,left:60},M=680-G.left-G.right,O=310-G.top-G.bottom,{envelopes:D,cycles:H}=j,F=D.length-1;if(F<=0){Q.innerHTML="";return}let N=Math.max(...D.map((B)=>B.p90),J*1.2,1000),U=Math.ceil(N*1.12/1e4)*1e4,L=(B)=>G.left+B/F*M,k=(B)=>G.top+O-Math.max(0,Math.min(B,U))/U*O,g=4,$="";for(let B=0;B<=g;B++){let E=U/g*B,d=k(E);$+=`
-      <line x1="${G.left}" y1="${d}" x2="${680-G.right}" y2="${d}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${B===0?"":"3 3"}" />
-      <text x="${G.left-8}" y="${d+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${o(E)}</text>
-    `}let W=F<=15?3:F<=30?5:10;for(let B=0;B<=F;B+=W){let E=L(B);$+=`<text x="${E}" y="300" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${B}. g</text>`}let w=D.map((B)=>`${L(B.yearIndex).toFixed(1)},${k(B.p90).toFixed(1)}`).join(" "),f=[...D].reverse().map((B)=>`${L(B.yearIndex).toFixed(1)},${k(B.p10).toFixed(1)}`).join(" "),u=`<polygon points="${w} ${f}" fill="rgba(13, 92, 67, 0.09)" />`,h="";for(let B of H){let E=[`${L(0).toFixed(1)},${k(J).toFixed(1)}`];for(let C of B.timeline)E.push(`${L(C.yearIndex).toFixed(1)},${k(C.realTotal).toFixed(1)}`);let d=B.succeeded?"rgba(13, 92, 67, 0.16)":"rgba(196, 62, 47, 0.34)";h+=`<polyline points="${E.join(" ")}" fill="none" stroke="${d}" stroke-width="${B.succeeded?1.1:1.4}" />`}let T=D.map((B)=>`${L(B.yearIndex).toFixed(1)},${k(B.median).toFixed(1)}`).join(" "),x=D.map((B)=>`${L(B.yearIndex).toFixed(1)},${k(B.min).toFixed(1)}`).join(" "),S=k(J);Q.innerHTML=`
+(()=>{var R=Array.from({length:56},(Z,J)=>1970+J),MJ={1970:3.4,1971:5.2,1972:5.5,1973:7,1974:7,1975:5.9,1976:4.3,1977:3.7,1978:2.7,1979:4.1,1980:5.4,1981:6.3,1982:5.3,1983:3.3,1984:2.4,1985:2.1,1986:-0.1,1987:0.2,1988:1.3,1989:2.8,1990:2.7,1991:3.6,1992:5.1,1993:4.5,1994:2.7,1995:1.7,1996:1.4,1997:1.9,1998:5.7,1999:4,2000:4.6,2001:3.8,2002:1.7,2003:1.8,2004:2.1,2005:3.3,2006:3.2,2007:2.9,2008:6.1,2009:2.4,2010:1.1,2011:2.3,2012:3.4,2013:2.2,2014:-0.2,2015:-0.5,2016:-1.1,2017:1.1,2018:1.5,2019:0.8,2020:0.1,2021:2.6,2022:10.7,2023:8.4,2024:4,2025:4.4},OJ={1970:7.5,1971:6,1972:4.5,1973:8.5,1974:8.2,1975:4.5,1976:4,1977:4.1,1978:3.5,1979:5.8,1980:8.8,1981:11.2,1982:8.2,1983:5.6,1984:5.8,1985:5.2,1986:4.5,1987:3.8,1988:4.2,1989:6.8,1990:8.4,1991:9.1,1992:9.2,1993:6.8,1994:5.2,1995:4.4,1996:3.3,1997:3.3,1998:9.5,1999:10.2,2000:7.5,2001:6.2,2002:3.8,2003:3.7,2004:4.2,2005:4.1,2006:3.8,2007:4.3,2008:5.8,2009:6.8,2010:4.3,2011:4.4,2012:3.9,2013:2.6,2014:1.7,2015:1.4,2016:0.9,2017:0.4,2018:0.1,2019:0.08,2020:0.05,2021:0.02,2022:0.4,2023:3.65,2024:3.45,2025:2.65},XJ=Object.fromEntries(R.map((Z)=>[Z,0])),BJ={1970:-2.8,1971:6.9,1972:20.3,1973:-27.7,1974:-32.6,1975:44.3,1976:3.2,1977:-9.8,1978:1.6,1979:6.5,1980:45.2,1981:9.7,1982:16.5,1983:39.8,1984:20.6,1985:9.7,1986:12.1,1987:-5.4,1988:38.8,1989:11.4,1990:-26.5,1991:20.1,1992:1,1993:31.3,1994:-5.5,1995:12.1,1996:22.9,1997:33.8,1998:16.3,1999:45.3,2000:-6.8,2001:-12.1,2002:-32,2003:10.7,2004:6.5,2005:26.2,2006:7.4,2007:-1.7,2008:-37.6,2009:25.9,2010:19.5,2011:-2.4,2012:14,2013:21.2,2014:19.5,2015:10.4,2016:10.7,2017:7.5,2018:-4.1,2019:30,2020:6.3,2021:31.1,2022:-12.8,2023:19.6,2024:26.6,2025:9.8},e={...BJ,1988:39.4,1989:14.2,1990:-25.8,1991:23.1,1992:2.3,1993:36.1,1994:-6,1995:10.4,1996:21.8,1997:30.2,1998:13.5,1999:47.9,2000:-7.9,2001:-11.5,2002:-31.1,2003:12.1,2004:7.3,2005:27.6,2006:8.6,2007:0.7,2008:-39.2,2009:30.4,2010:20.5,2011:-4.2,2012:14.3,2013:17.5,2014:18.6,2015:8.8,2016:11.1,2017:8.9,2018:-4.8,2019:28.9,2020:6.7,2021:27.5,2022:-13,2023:18.1,2024:25.3,2025:10.4},mJ=Object.fromEntries(R.map((Z)=>{let J=e[Z],Q={1975:2.2,1976:1.5,1977:1.8,1978:1.4,1979:2.1,1980:1.5,1999:1.1,2000:1.4,2001:1.2,2002:1.1,2003:2.6,2004:1.4,2008:-0.9,2009:2.2,2010:1.6,2013:0.9,2016:0.7,2018:-0.6,2019:-0.4,2020:0.3,2021:-0.4,2022:-0.4,2023:-0.5,2024:-1.1,2025:0.3}[Z]??0.25;return[Z,Number((J+Q).toFixed(2))]})),LJ={1970:3.1,1971:2.2,1972:16.2,1973:-27.4,1974:-34.2,1975:48.2,1976:11.4,1977:-16.8,1978:-6.9,1979:12.1,1980:50.8,1981:9.2,1982:28.4,1983:40.3,1984:22.8,1985:2.4,1986:-6.1,1987:-14.2,1988:31.1,1989:25.1,1990:-14.4,1991:31.5,1992:14.3,1993:17.9,1994:-8.9,1995:27.6,1996:32.8,1997:54.4,1998:20.1,1999:41.3,2000:-2.7,2001:-6.9,2002:-33.7,2003:6.7,2004:2.7,2005:20.8,2006:3.4,2007:-5.1,2008:-33.6,2009:22.4,2010:22.7,2011:5,2012:13.7,2013:26.2,2014:29,2015:12.6,2016:14.9,2017:6.7,2018:0,2019:33.4,2020:8.2,2021:37.9,2022:-13.1,2023:21.7,2024:33,2025:6.2},pJ={...LJ,1986:-16.5,1987:-9.8,1988:28.5,1989:21,1990:-21.2,1991:66,1992:16.5,1993:19.2,1994:-9.6,1995:32.8,1996:53.6,1997:40.5,1998:73.1,1999:134.8,2000:-32.2,2001:-28.9,2002:-47.2,2003:24.4,2004:2.5,2005:17.5,2006:-4.2,2007:7.4,2008:-38.7,2009:49.6,2010:28.4,2011:6.7,2012:16.1,2013:30.6,2014:35.6,2015:21.9,2016:10.2,2017:16.4,2018:4.5,2019:41.3,2020:36.1,2021:37,2022:-28.2,2023:49.3,2024:33.9,2025:8.9},fJ={1970:-9.5,1971:11.2,1972:16.8,1973:-20.4,1974:-24.1,1975:38.4,1976:-7.5,1977:6.8,1978:12.4,1979:8.1,1980:24.5,1981:-3.2,1982:10.6,1983:32.1,1984:15.8,1985:43.2,1986:17.5,1987:-14.8,1988:29.4,1989:23.8,1990:-14.6,1991:13.7,1992:1.5,1993:36.2,1994:-5.8,1995:14.9,1996:25.4,1997:37.8,1998:21.6,1999:34.4,2000:-2.4,2001:-15.6,2002:-30.4,2003:15.1,2004:12.2,2005:26.1,2006:19.6,2007:2.7,2008:-43.6,2009:31.6,2010:11.1,2011:-8.1,2012:17.3,2013:19.8,2014:6.8,2015:8.2,2016:2.6,2017:10.2,2018:-10.6,2019:26,2020:-3.3,2021:25.1,2022:-9.5,2023:15.8,2024:8.6,2025:14.5},uJ={...BJ,1988:44.5,1989:52.8,1990:-19.8,1991:58.2,1992:17.5,1993:84.2,1994:-16.8,1995:-11.4,1996:10.6,1997:-1.8,1998:-30.2,1999:93.4,2000:-25.8,2001:2.8,2002:-20.6,2003:29.8,2004:16.5,2005:54,2006:18.2,2007:25.8,2008:-50.9,2009:72.9,2010:27.1,2011:-15.7,2012:16.4,2013:-6.8,2014:11.4,2015:-5.2,2016:14.5,2017:20.6,2018:-10.3,2019:20.6,2020:8.5,2021:4.9,2022:-14.9,2023:6.1,2024:14.7,2025:13.8},ZJ={1970:6.8,1971:8.4,1972:4.9,1973:2.8,1974:6.1,1975:10.2,1976:11.4,1977:9.8,1978:4.2,1979:1.8,1980:3.1,1981:7.4,1982:18.2,1983:6.5,1984:11.8,1985:12.6,1986:8.9,1987:3.9,1988:6.2,1989:2.8,1990:4.5,1991:11.2,1992:10.4,1993:13.2,1994:-3.2,1995:14.6,1996:7.8,1997:7.4,1998:9.2,1999:-1.8,2000:7.6,2001:5.8,2002:8.9,2003:3.8,2004:5.6,2005:3.1,2006:1.5,2007:3.6,2008:5.8,2009:4.8,2010:4.1,2011:5.2,2012:5.5,2013:-0.4,2014:7.4,2015:0.7,2016:2.4,2017:1,2018:-1.1,2019:5.1,2020:4.2,2021:-2.2,2022:-13.3,2023:4.7,2024:1.6,2025:3.4};function zJ(Z,J,Q){let j=1-Q;return Object.fromEntries(R.map((K)=>[K,Number((Z[K]*Q+J[K]*j).toFixed(2))]))}var E={ALL_WORLD:{key:"ALL_WORLD",name:"FTSE All-World / MSCI ACWI (EUR)",shortName:"Globalni dionički (All-World)",inceptionYear:1987,historyNote:"indeks postoji od 1987. (1970.–1987. MSCI World proxy)",returns:e},GLOBAL_ALL_CAP:{key:"GLOBAL_ALL_CAP",name:"FTSE Global All Cap (EUR)",shortName:"Globalni All-Cap (Large+Mid+Small)",inceptionYear:2003,historyNote:"indeks postoji od 2003. (1970.–2002. All-World/MSCI World proxy)",returns:mJ},DEV_WORLD:{key:"DEV_WORLD",name:"MSCI World (EUR)",shortName:"Razvijena tržišta (MSCI World)",inceptionYear:1970,historyNote:"indeks postoji od 1970.",returns:BJ},SP500:{key:"SP500",name:"S&P 500 Net Total Return (EUR)",shortName:"SAD — S&P 500",inceptionYear:1957,historyNote:"indeks postoji od 1957. (u simulaciji od 1970.)",returns:LJ},NASDAQ100:{key:"NASDAQ100",name:"NASDAQ-100 Total Return (EUR)",shortName:"SAD Tehnologija — NASDAQ-100",inceptionYear:1985,historyNote:"indeks postoji od 1985. (1970.–1985. S&P 500 proxy)",returns:pJ},EUROPE:{key:"EUROPE",name:"STOXX Europe 600 / MSCI Europe (EUR)",shortName:"Europske dionice (Europe 600)",inceptionYear:1970,historyNote:"indeks postoji od 1970.",returns:fJ},EMERGING:{key:"EMERGING",name:"MSCI Emerging Markets (EUR)",shortName:"Tržišta u razvoju (EM)",inceptionYear:1988,historyNote:"indeks postoji od 1988. (1970.–1987. MSCI World proxy)",returns:uJ},GLOBAL_BOND:{key:"GLOBAL_BOND",name:"Global Aggregate Bond (EUR-Hedged)",shortName:"Globalne obveznice (EUR Hedged)",inceptionYear:1990,historyNote:"indeks postoji od 1990. (1970.–1989. EU obveznice proxy)",returns:ZJ},LS_80:{key:"LS_80",name:"Vanguard LifeStrategy 80% Equity (EUR)",shortName:"80% Dionice / 20% Obveznice",inceptionYear:1970,historyNote:"kombinirani dioničko-obveznički indeks od 1970.",returns:zJ(e,ZJ,0.8)},LS_60:{key:"LS_60",name:"Vanguard LifeStrategy 60% Equity (EUR)",shortName:"60% Dionice / 40% Obveznice",inceptionYear:1970,historyNote:"kombinirani dioničko-obveznički indeks od 1970.",returns:zJ(e,ZJ,0.6)},LS_40:{key:"LS_40",name:"Vanguard LifeStrategy 40% Equity (EUR)",shortName:"40% Dionice / 60% Obveznice",inceptionYear:1970,historyNote:"kombinirani dioničko-obveznički indeks od 1970.",returns:zJ(e,ZJ,0.4)}},c={VWCE:{ticker:"VWCE",name:"Vanguard FTSE All-World UCITS ETF (Acc)",isin:"IE00BK5BQT80",ter:0.14,etfInceptionYear:2019,indexKey:"ALL_WORLD",yahooSymbol:"VWCE.DE",category:"Globalni dionički"},VGLA:{ticker:"VGLA",name:"Vanguard FTSE Global All-Cap UCITS ETF (Acc)",isin:"IE000VAHT5T0",ter:0.07,etfInceptionYear:2026,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"VGLA.DE",category:"Globalni All-Cap"},VALL:{ticker:"VALL",name:"Vanguard FTSE Global All-Cap UCITS ETF (Acc)",isin:"IE000VAHT5T0",ter:0.07,etfInceptionYear:2026,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"VALL.AS",category:"Globalni All-Cap"},FWRA:{ticker:"FWRA",name:"Invesco FTSE All-World UCITS ETF (Acc)",isin:"IE000716YHJ7",ter:0.15,etfInceptionYear:2023,indexKey:"ALL_WORLD",yahooSymbol:"FWIA.DE",category:"Globalni dionički"},WEBN:{ticker:"WEBN",name:"Amundi Prime All Country World UCITS ETF (Acc)",isin:"IE0003XJA0J9",ter:0.07,etfInceptionYear:2024,indexKey:"ALL_WORLD",yahooSymbol:"WEBN.DE",category:"Globalni dionički"},SPYI:{ticker:"SPYI",name:"SPDR MSCI ACWI IMI UCITS ETF (Acc)",isin:"IE00B3YLTY66",ter:0.17,etfInceptionYear:2011,indexKey:"GLOBAL_ALL_CAP",yahooSymbol:"SPYI.DE",category:"Globalni All-Cap"},IWDA:{ticker:"IWDA",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,etfInceptionYear:2009,indexKey:"DEV_WORLD",yahooSymbol:"IWDA.AS",category:"Razvijena tržišta"},EUNL:{ticker:"EUNL",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,etfInceptionYear:2009,indexKey:"DEV_WORLD",yahooSymbol:"EUNL.DE",category:"Razvijena tržišta"},SWDA:{ticker:"SWDA",name:"iShares Core MSCI World UCITS ETF (Acc)",isin:"IE00B4L5Y983",ter:0.2,etfInceptionYear:2009,indexKey:"DEV_WORLD",yahooSymbol:"SWDA.MI",category:"Razvijena tržišta"},VHVE:{ticker:"VHVE",name:"Vanguard FTSE Developed World UCITS ETF (Acc)",isin:"IE00BK5BQV03",ter:0.12,etfInceptionYear:2019,indexKey:"DEV_WORLD",yahooSymbol:"VHVE.DE",category:"Razvijena tržišta"},SXR8:{ticker:"SXR8",name:"iShares Core S&P 500 UCITS ETF (Acc)",isin:"IE00B5BMR087",ter:0.07,etfInceptionYear:2010,indexKey:"SP500",yahooSymbol:"SXR8.DE",category:"SAD S&P 500"},CSPX:{ticker:"CSPX",name:"iShares Core S&P 500 UCITS ETF (Acc)",isin:"IE00B5BMR087",ter:0.07,etfInceptionYear:2010,indexKey:"SP500",yahooSymbol:"CSPX.AS",category:"SAD S&P 500"},VUAA:{ticker:"VUAA",name:"Vanguard S&P 500 UCITS ETF (Acc)",isin:"IE00BFMXXD54",ter:0.07,etfInceptionYear:2019,indexKey:"SP500",yahooSymbol:"VUAA.DE",category:"SAD S&P 500"},SPYL:{ticker:"SPYL",name:"SPDR S&P 500 UCITS ETF (Acc)",isin:"IE000XZSV718",ter:0.03,etfInceptionYear:2023,indexKey:"SP500",yahooSymbol:"SPYL.DE",category:"SAD S&P 500"},SXRV:{ticker:"SXRV",name:"iShares NASDAQ 100 UCITS ETF (Acc)",isin:"IE00B53SZB19",ter:0.3,etfInceptionYear:2010,indexKey:"NASDAQ100",yahooSymbol:"SXRV.DE",category:"SAD NASDAQ-100"},MEUD:{ticker:"MEUD",name:"Amundi Core STOXX Europe 600 UCITS ETF (Acc)",isin:"LU0908500753",ter:0.07,etfInceptionYear:2018,indexKey:"EUROPE",yahooSymbol:"MEUD.PA",category:"Europa"},IS3N:{ticker:"IS3N",name:"iShares Core MSCI EM IMI UCITS ETF (Acc)",isin:"IE00BKM4GZ66",ter:0.18,etfInceptionYear:2014,indexKey:"EMERGING",yahooSymbol:"IS3N.DE",category:"Tržišta u razvoju"},EMIM:{ticker:"EMIM",name:"iShares Core MSCI EM IMI UCITS ETF (Acc)",isin:"IE00BKM4GZ66",ter:0.18,etfInceptionYear:2014,indexKey:"EMERGING",yahooSymbol:"EMIM.AS",category:"Tržišta u razvoju"},V80A:{ticker:"V80A",name:"Vanguard LifeStrategy 80% Equity UCITS ETF (Acc)",isin:"IE00BMVB5R75",ter:0.25,etfInceptionYear:2020,indexKey:"LS_80",yahooSymbol:"V80A.DE",category:"Mješoviti 80/20"},V60A:{ticker:"V60A",name:"Vanguard LifeStrategy 60% Equity UCITS ETF (Acc)",isin:"IE00BMVB5P51",ter:0.25,etfInceptionYear:2020,indexKey:"LS_60",yahooSymbol:"V60A.DE",category:"Mješoviti 60/40"},V40A:{ticker:"V40A",name:"Vanguard LifeStrategy 40% Equity UCITS ETF (Acc)",isin:"IE00BMVB5M21",ter:0.25,etfInceptionYear:2020,indexKey:"LS_40",yahooSymbol:"V40A.DE",category:"Mješoviti 40/60"},VAGF:{ticker:"VAGF",name:"Vanguard Global Aggregate Bond UCITS ETF EUR Hedged (Acc)",isin:"IE00BG47KH54",ter:0.1,etfInceptionYear:2019,indexKey:"GLOBAL_BOND",yahooSymbol:"VAGF.DE",category:"Globalne obveznice"}},_J=["VWCE","VGLA","IWDA","SXR8","WEBN","V80A","MEUD"];var x=new Date().getFullYear();function NJ(Z="ALL_WORLD",J=0.14,Q=null){let j=E[Z]||E.ALL_WORLD,K={};for(let M of R)if(Q&&typeof Q[M]==="number"&&Number.isFinite(Q[M]))K[M]=Q[M];else K[M]=Number((j.returns[M]-J).toFixed(2));return K}function kJ({etfPct:Z,tbillsPct:J,cashPct:Q,etfSeries:j}){let K=R.map((G)=>{let z=MJ[G]/100;return(1+(Z/100*(j[G]/100)+J/100*(OJ[G]/100)+Q/100*(XJ[G]/100)))/(1+z)-1}),M=K.reduce((G,z)=>G*(1+z),1);return Math.pow(M,1/K.length)-1}function TJ({currentPortfolio:Z,yearsToRetirement:J,monthlySavings:Q,realAnnualReturn:j}){let K=Math.max(0,Math.floor(J||0)),M=Math.max(0,Number(Q)||0)*12,G=Math.max(0,Number(Z)||0),z=[{yearOffset:0,calendarYear:x,realBalance:G}];for(let O=1;O<=K;O++)G=G*(1+j)+M*(1+j*0.5),z.push({yearOffset:O,calendarYear:x+O,realBalance:Math.round(G)});return{projectedPortfolio:Math.round(G),path:z}}function wJ({currentPortfolio:Z,targetPortfolio:J,monthlySavings:Q,realAnnualReturn:j}){if(J<=0)return 0;if(Z>=J)return 0;let K=Math.max(0,Number(Q)||0)*12;if(K<=0&&j<=0)return null;let M=Math.max(0,Z),G=Math.max(0.0001,j);for(let z=1;z<=80;z++)if(M=M*(1+G)+K*(1+G*0.5),M>=J)return z;return null}function dJ({startHistYear:Z,retirementYears:J,startPortfolio:Q,initialAnnualWithdrawal:j,etfPct:K,tbillsPct:M,cashPct:G,etfSeries:z,extraIncomes:O=[],retirementStartCalYear:U=x}){let F=Math.max(0,Math.floor(J||0));if(F===0)return{startHistYear:Z,endHistYear:Z,succeeded:!0,failYear:null,finalRealTotal:Math.round(Q),finalNominalTotal:Math.round(Q),timeline:[]};let L=Q*(G/100),w=Q*(M/100),_=Q*(K/100),B=1,N=!1,I=null,$=[],C=Math.max(0,R.indexOf(Z));for(let p=0;p<F;p++){let b=R[(C+p)%R.length],Y=U+p,W=MJ[b]??2.5,k=W/100,D=z[b]??7,X=OJ[b]??2.5,m=XJ[b]??0,A=j*B,u=0;for(let v of O){let i=Number(v.annualAmount)||0,SJ=Number(v.startYear)||U,bJ=v.endYear?Number(v.endYear):1/0;if(i>0&&Y>=SJ&&Y<=bJ){let PJ=v.inflationAdjusted!==!1?B:1;u+=i*PJ}}let g=A-u,f=0,H=0,y=0,P=0;if(!N){if(g>0){let v=g;if(f=Math.min(L,v),L-=f,v-=f,v>0.000001)H=Math.min(w,v),w-=H,v-=H;if(v>0.000001)y=Math.min(_,v),_-=y,v-=y;if(v>0.5)N=!0,I=p+1,P=v,L=0,w=0,_=0}else if(g<0)L+=-g}if(!N)L=Math.max(0,L*(1+m/100)),w=Math.max(0,w*(1+X/100)),_=Math.max(0,_*(1+D/100));B*=1+k;let d=L+w+_,JJ=d/B;$.push({yearIndex:p+1,histYear:b,calYear:Y,inflationPct:W,etfReturnPct:D,tbillReturnPct:X,grossSpendingReal:Math.round(A/(B/(1+k))),grossSpendingNominal:Math.round(A),extraIncomeReal:Math.round(u/(B/(1+k))),fromCashReal:Math.round(f/(B/(1+k))),fromTbillsReal:Math.round(H/(B/(1+k))),fromEtfReal:Math.round(y/(B/(1+k))),realCash:Math.round(L/B),realTbills:Math.round(w/B),realEtf:Math.round(_/B),realTotal:Math.round(JJ),nominalTotal:Math.round(d),failed:N,shortfallReal:Math.round(P/(B/(1+k)))})}let S=$[$.length-1];return{startHistYear:Z,endHistYear:Z+J-1,succeeded:!N,failYear:I,finalRealTotal:S?S.realTotal:0,finalNominalTotal:S?S.nominalTotal:0,timeline:$}}function n(Z,J){if(!Z.length)return 0;let Q=(Z.length-1)*J,j=Math.floor(Q),K=Math.ceil(Q);if(j===K)return Z[j];return Z[j]+(Z[K]-Z[j])*(Q-j)}function l({retirementYears:Z,startPortfolio:J,initialAnnualWithdrawal:Q,etfPct:j,tbillsPct:K,cashPct:M,etfSeries:G,extraIncomes:z=[],retirementStartCalYear:O=x}){let U=R.length,F=Math.max(0,Math.min(60,Math.floor(Z||0)));if(F===0){let W=Math.round(J);return{totalCycles:0,succeededCycles:0,failedCycles:0,successRate:100,initialWithdrawalRate:0,medianEndingReal:W,worstEndingReal:W,bestEndingReal:W,worstCycle:{startHistYear:R[0],endHistYear:R[0],succeeded:!0,failYear:null,finalRealTotal:W,finalNominalTotal:W,timeline:[]},medianCycle:null,bestCycle:null,envelopes:[{yearIndex:0,min:W,p10:W,p25:W,median:W,p75:W,p90:W,max:W}],cycles:[]}}let L=R[0],w=F<=U?R[R.length-1]-F+1:R[R.length-1],_=[];for(let W=L;W<=w;W++)_.push(dJ({startHistYear:W,retirementYears:F,startPortfolio:J,initialAnnualWithdrawal:Q,etfPct:j,tbillsPct:K,cashPct:M,etfSeries:G,extraIncomes:z,retirementStartCalYear:O}));let B=_.length,N=_.filter((W)=>W.succeeded).length,I=B>0?N/B*100:0,$=[..._].sort((W,k)=>{if(W.succeeded!==k.succeeded)return W.succeeded?1:-1;if(!W.succeeded&&!k.succeeded&&W.failYear!==k.failYear)return W.failYear-k.failYear;return W.finalRealTotal-k.finalRealTotal}),C=$[0]||null,S=$[Math.floor($.length/2)]||null,p=$[$.length-1]||null,b=[{yearIndex:0,min:Math.round(J),p10:Math.round(J),p25:Math.round(J),median:Math.round(J),p75:Math.round(J),p90:Math.round(J),max:Math.round(J)}];for(let W=0;W<F;W++){let k=_.map((D)=>D.timeline[W].realTotal).sort((D,X)=>D-X);b.push({yearIndex:W+1,min:Math.round(k[0]),p10:Math.round(n(k,0.1)),p25:Math.round(n(k,0.25)),median:Math.round(n(k,0.5)),p75:Math.round(n(k,0.75)),p90:Math.round(n(k,0.9)),max:Math.round(k[k.length-1])})}let Y=_.map((W)=>W.finalRealTotal).sort((W,k)=>W-k);return{totalCycles:B,succeededCycles:N,failedCycles:B-N,successRate:Number(I.toFixed(1)),initialWithdrawalRate:J>0?Number((Q/J*100).toFixed(2)):0,medianEndingReal:Math.round(n(Y,0.5)),worstEndingReal:Math.round(Y[0]??0),bestEndingReal:Math.round(Y[Y.length-1]??0),worstCycle:C,medianCycle:S,bestCycle:p,envelopes:b,cycles:_}}function QJ({retirementYears:Z,startPortfolio:J,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G=[],retirementStartCalYear:z=x,targetSuccessPct:O=100}){if(!Z||Math.floor(Z)<=0)return{ratePct:0,annualEur:0,monthlyEur:0,achievedSuccessRate:100,bindingCycleYear:null,worstCycle:null,medianEndingReal:Math.round(J||0)};let U=Math.max(1000,J||1e5),F=0.001,L=0.2,w=F,_=null;for(let $=0;$<24;$++){let C=(F+L)/2,S=l({retirementYears:Z,startPortfolio:U,initialAnnualWithdrawal:U*C,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z});if(S.successRate>=O-0.000001)w=C,_=S,F=C;else L=C}let B=Math.floor(w*1e4)/100,N=l({retirementYears:Z,startPortfolio:U,initialAnnualWithdrawal:U*(B/100),etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z}),I=l({retirementYears:Z,startPortfolio:U,initialAnnualWithdrawal:U*((B+0.15)/100),etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z});return{ratePct:B,annualEur:Math.round(U*(B/100)),monthlyEur:Math.round(U*(B/100)/12),achievedSuccessRate:N.successRate,bindingCycleYear:I.worstCycle?I.worstCycle.startHistYear:N.worstCycle?.startHistYear??null,worstCycle:N.worstCycle,medianEndingReal:N.medianEndingReal}}function gJ({retirementYears:Z,annualSpending:J,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G=[],retirementStartCalYear:z=x}){if(!J||J<=0||!Z||Math.floor(Z)<=0)return 0;if(l({retirementYears:Z,startPortfolio:0,initialAnnualWithdrawal:J,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z}).successRate>=100)return 0;let U=0,F=Math.max(J*Z*1.5,J*60);for(let L=0;L<24;L++){let w=(U+F)/2;if(l({retirementYears:Z,startPortfolio:w,initialAnnualWithdrawal:J,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z}).successRate>=100)F=w;else U=w}return Math.ceil(F/100)*100}function $J({retirementYears:Z,startPortfolio:J,etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G=[],retirementStartCalYear:z=x,swr100Pct:O=3.5}){let U=Math.max(1,Math.floor((O-1.5)*2)/2),F=Math.min(12,Math.max(7,Math.ceil((O+3.5)*2)/2)),L=[],w=0.25;for(let _=U;_<=F+0.000001;_+=0.25){let B=Number(_.toFixed(2)),N=l({retirementYears:Z,startPortfolio:Math.max(1000,J||1e5),initialAnnualWithdrawal:Math.max(1000,J||1e5)*(B/100),etfPct:Q,tbillsPct:j,cashPct:K,etfSeries:M,extraIncomes:G,retirementStartCalYear:z});L.push({ratePct:B,successRate:N.successRate})}return L}function CJ({retirementYears:Z,startPortfolio:J,currentAlloc:Q,etfSeries:j,extraIncomes:K=[],retirementStartCalYear:M=x}){let G=[{label:"Vaš portfelj",etfPct:Q.etfPct,tbillsPct:Q.tbillsPct,cashPct:Q.cashPct,isCurrent:!0},{label:"100% ETF",etfPct:100,tbillsPct:0,cashPct:0},{label:"80% ETF / 15% Trez. / 5% Cash",etfPct:80,tbillsPct:15,cashPct:5},{label:"70% ETF / 20% Trez. / 10% Cash",etfPct:70,tbillsPct:20,cashPct:10},{label:"50% ETF / 40% Trez. / 10% Cash",etfPct:50,tbillsPct:40,cashPct:10}],z=[];for(let O of G)if(!z.find((F)=>F.etfPct===O.etfPct&&F.tbillsPct===O.tbillsPct&&F.cashPct===O.cashPct))z.push(O);return z.map((O)=>{let U=QJ({retirementYears:Z,startPortfolio:J,etfPct:O.etfPct,tbillsPct:O.tbillsPct,cashPct:O.cashPct,etfSeries:j,extraIncomes:K,retirementStartCalYear:M,targetSuccessPct:100}),F=QJ({retirementYears:Z,startPortfolio:J,etfPct:O.etfPct,tbillsPct:O.tbillsPct,cashPct:O.cashPct,etfSeries:j,extraIncomes:K,retirementStartCalYear:M,targetSuccessPct:90});return{...O,swr100:U.ratePct,swr90:F.ratePct,annualSafeEur:U.annualEur,bindingYear:U.bindingCycleYear}})}function o(Z){let J=Math.round(Number(Z)||0);if(Math.abs(J)>=1e6)return`${(J/1e6).toLocaleString("hr-HR",{maximumFractionDigits:2})}M €`;if(Math.abs(J)>=1e4)return`${Math.round(J/1000).toLocaleString("hr-HR")}k €`;return`${J.toLocaleString("hr-HR")} €`}function T(Z){return`${Math.round(Number(Z)||0).toLocaleString("hr-HR")} €`}function vJ(Z,J,Q,j){let G={top:18,right:18,bottom:34,left:60},z=680-G.left-G.right,O=310-G.top-G.bottom,{envelopes:U,cycles:F}=J,L=U.length-1;if(L<=0){Z.innerHTML="";return}let w=Math.max(...U.map((H)=>H.p90),Q*1.2,1000),_=Math.ceil(w*1.12/1e4)*1e4,B=(H)=>G.left+H/L*z,N=(H)=>G.top+O-Math.max(0,Math.min(H,_))/_*O,I=4,$="";for(let H=0;H<=I;H++){let y=_/I*H,P=N(y);$+=`
+      <line x1="${G.left}" y1="${P}" x2="${680-G.right}" y2="${P}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${H===0?"":"3 3"}" />
+      <text x="${G.left-8}" y="${P+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${o(y)}</text>
+    `}let C=L<=15?3:L<=30?5:10;for(let H=0;H<=L;H+=C){let y=B(H);$+=`<text x="${y}" y="300" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${H}. g</text>`}let S=U.map((H)=>`${B(H.yearIndex).toFixed(1)},${N(H.p90).toFixed(1)}`).join(" "),p=[...U].reverse().map((H)=>`${B(H.yearIndex).toFixed(1)},${N(H.p10).toFixed(1)}`).join(" "),b=`<polygon points="${S} ${p}" fill="rgba(13, 92, 67, 0.09)" />`,Y="";for(let H of F){let y=[`${B(0).toFixed(1)},${N(Q).toFixed(1)}`];for(let d of H.timeline)y.push(`${B(d.yearIndex).toFixed(1)},${N(d.realTotal).toFixed(1)}`);let P=H.succeeded?"rgba(13, 92, 67, 0.16)":"rgba(196, 62, 47, 0.34)";Y+=`<polyline points="${y.join(" ")}" fill="none" stroke="${P}" stroke-width="${H.succeeded?1.1:1.4}" />`}let W=U.map((H)=>`${B(H.yearIndex).toFixed(1)},${N(H.median).toFixed(1)}`).join(" "),k=U.map((H)=>`${B(H.yearIndex).toFixed(1)},${N(H.min).toFixed(1)}`).join(" "),D=N(Q);Z.innerHTML=`
     <svg viewBox="0 0 680 310" role="img" aria-label="Grafikon povijesnih ciklusa portfelja">
       ${$}
-      <line x1="${G.left}" y1="${S}" x2="${680-G.right}" y2="${S}" stroke="rgba(20,25,31,0.22)" stroke-dasharray="4 4" />
-      ${u}
-      ${h}
-      <polyline points="${x}" fill="none" stroke="#C43E2F" stroke-width="2.2" stroke-linejoin="round" />
-      <polyline points="${T}" fill="none" stroke="#0D5C43" stroke-width="2.8" stroke-linejoin="round" />
+      <line x1="${G.left}" y1="${D}" x2="${680-G.right}" y2="${D}" stroke="rgba(20,25,31,0.22)" stroke-dasharray="4 4" />
+      ${b}
+      ${Y}
+      <polyline points="${k}" fill="none" stroke="#C43E2F" stroke-width="2.2" stroke-linejoin="round" />
+      <polyline points="${W}" fill="none" stroke="#0D5C43" stroke-width="2.8" stroke-linejoin="round" />
       <line id="spag-cursor" x1="-10" y1="${G.top}" x2="-10" y2="${G.top+O}" stroke="#14191F" stroke-width="1" stroke-dasharray="2 2" opacity="0" />
       <circle id="spag-dot-med" cx="-10" cy="-10" r="4.5" fill="#0D5C43" stroke="#FFFFFF" stroke-width="2" opacity="0" />
       <circle id="spag-dot-min" cx="-10" cy="-10" r="4.5" fill="#C43E2F" stroke="#FFFFFF" stroke-width="2" opacity="0" />
-      <rect id="spag-hit" x="${G.left}" y="${G.top}" width="${M}" height="${O}" fill="transparent" style="cursor:crosshair" />
+      <rect id="spag-hit" x="${G.left}" y="${G.top}" width="${z}" height="${O}" fill="transparent" style="cursor:crosshair" />
     </svg>
-  `;let X=Q.querySelector("svg"),y=Q.querySelector("#spag-hit"),Y=Q.querySelector("#spag-cursor"),b=Q.querySelector("#spag-dot-med"),v=Q.querySelector("#spag-dot-min"),p=(B)=>{let E=X.getBoundingClientRect(),d=(B-E.left)/E.width*680,C=Math.max(G.left,Math.min(680-G.right,d)),e=Math.round((C-G.left)/M*F),i=D[e];if(!i)return;let l=L(e);if(Y.setAttribute("x1",l),Y.setAttribute("x2",l),Y.setAttribute("opacity","0.65"),b.setAttribute("cx",l),b.setAttribute("cy",k(i.median)),b.setAttribute("opacity","1"),v.setAttribute("cx",l),v.setAttribute("cy",k(i.min)),v.setAttribute("opacity","1"),q)q(i)};y.addEventListener("mousemove",(B)=>p(B.clientX)),y.addEventListener("touchstart",(B)=>{if(B.touches[0])p(B.touches[0].clientX)},{passive:!0}),y.addEventListener("touchmove",(B)=>{if(B.touches[0])p(B.touches[0].clientX)},{passive:!0})}function wJ(Q,j,J,q,K){let M={top:18,right:18,bottom:34,left:60},O=680-M.left-M.right,D=310-M.top-M.bottom;if(!j||!j.timeline.length){Q.innerHTML="";return}let H=[{yearIndex:0,histYear:j.startHistYear,realEtf:Math.round(J*(q.etfPct/100)),realTbills:Math.round(J*(q.tbillsPct/100)),realCash:Math.round(J*(q.cashPct/100)),realTotal:Math.round(J)},...j.timeline],F=H.length-1,N=Math.max(...H.map((X)=>X.realTotal),J,1000),U=Math.ceil(N*1.12/1e4)*1e4,L=(X)=>M.left+X/F*O,k=(X)=>M.top+D-Math.max(0,X)/U*D,g="";for(let X=0;X<=4;X++){let y=U/4*X,Y=k(y);g+=`
-      <line x1="${M.left}" y1="${Y}" x2="${680-M.right}" y2="${Y}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${X===0?"":"3 3"}" />
-      <text x="${M.left-8}" y="${Y+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${o(y)}</text>
-    `}let $=F<=15?3:F<=30?5:10;for(let X=0;X<=F;X+=$)g+=`<text x="${L(X)}" y="300" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${X}. g</text>`;let W=(X,y)=>{let Y=H.map((v)=>`${L(v.yearIndex).toFixed(1)},${k(X(v)).toFixed(1)}`).join(" "),b=[...H].reverse().map((v)=>`${L(v.yearIndex).toFixed(1)},${k(y(v)).toFixed(1)}`).join(" ");return`${Y} ${b}`},w=W((X)=>X.realEtf,()=>0),f=W((X)=>X.realEtf+X.realTbills,(X)=>X.realEtf),u=W((X)=>X.realEtf+X.realTbills+X.realCash,(X)=>X.realEtf+X.realTbills);Q.innerHTML=`
+  `;let X=Z.querySelector("svg"),m=Z.querySelector("#spag-hit"),A=Z.querySelector("#spag-cursor"),u=Z.querySelector("#spag-dot-med"),g=Z.querySelector("#spag-dot-min"),f=(H)=>{let y=X.getBoundingClientRect(),P=(H-y.left)/y.width*680,d=Math.max(G.left,Math.min(680-G.right,P)),JJ=Math.round((d-G.left)/z*L),v=U[JJ];if(!v)return;let i=B(JJ);if(A.setAttribute("x1",i),A.setAttribute("x2",i),A.setAttribute("opacity","0.65"),u.setAttribute("cx",i),u.setAttribute("cy",N(v.median)),u.setAttribute("opacity","1"),g.setAttribute("cx",i),g.setAttribute("cy",N(v.min)),g.setAttribute("opacity","1"),j)j(v)};m.addEventListener("mousemove",(H)=>f(H.clientX)),m.addEventListener("touchstart",(H)=>{if(H.touches[0])f(H.touches[0].clientX)},{passive:!0}),m.addEventListener("touchmove",(H)=>{if(H.touches[0])f(H.touches[0].clientX)},{passive:!0})}function xJ(Z,J,Q,j,K){let z={top:18,right:18,bottom:34,left:60},O=680-z.left-z.right,U=310-z.top-z.bottom;if(!J||!J.timeline.length){Z.innerHTML="";return}let F=[{yearIndex:0,histYear:J.startHistYear,realEtf:Math.round(Q*(j.etfPct/100)),realTbills:Math.round(Q*(j.tbillsPct/100)),realCash:Math.round(Q*(j.cashPct/100)),realTotal:Math.round(Q)},...J.timeline],L=F.length-1,w=Math.max(...F.map((X)=>X.realTotal),Q,1000),_=Math.ceil(w*1.12/1e4)*1e4,B=(X)=>z.left+X/L*O,N=(X)=>z.top+U-Math.max(0,X)/_*U,I="";for(let X=0;X<=4;X++){let m=_/4*X,A=N(m);I+=`
+      <line x1="${z.left}" y1="${A}" x2="${680-z.right}" y2="${A}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${X===0?"":"3 3"}" />
+      <text x="${z.left-8}" y="${A+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${o(m)}</text>
+    `}let $=L<=15?3:L<=30?5:10;for(let X=0;X<=L;X+=$)I+=`<text x="${B(X)}" y="300" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${X}. g</text>`;let C=(X,m)=>{let A=F.map((g)=>`${B(g.yearIndex).toFixed(1)},${N(X(g)).toFixed(1)}`).join(" "),u=[...F].reverse().map((g)=>`${B(g.yearIndex).toFixed(1)},${N(m(g)).toFixed(1)}`).join(" ");return`${A} ${u}`},S=C((X)=>X.realEtf,()=>0),p=C((X)=>X.realEtf+X.realTbills,(X)=>X.realEtf),b=C((X)=>X.realEtf+X.realTbills+X.realCash,(X)=>X.realEtf+X.realTbills);Z.innerHTML=`
     <svg viewBox="0 0 680 ${"310"}" role="img" aria-label="Grafikon redoslijeda trošenja imovine u najgorem ciklusu">
-      ${g}
-      <polygon points="${w}" fill="rgba(13, 92, 67, 0.78)" />
-      <polygon points="${f}" fill="rgba(29, 91, 140, 0.78)" />
-      <polygon points="${u}" fill="rgba(180, 123, 43, 0.84)" />
-      <line id="bkt-cursor" x1="-10" y1="${M.top}" x2="-10" y2="${M.top+D}" stroke="#14191F" stroke-width="1.2" stroke-dasharray="2 2" opacity="0" />
-      <rect id="bkt-hit" x="${M.left}" y="${M.top}" width="${O}" height="${D}" fill="transparent" style="cursor:crosshair" />
+      ${I}
+      <polygon points="${S}" fill="rgba(13, 92, 67, 0.78)" />
+      <polygon points="${p}" fill="rgba(29, 91, 140, 0.78)" />
+      <polygon points="${b}" fill="rgba(180, 123, 43, 0.84)" />
+      <line id="bkt-cursor" x1="-10" y1="${z.top}" x2="-10" y2="${z.top+U}" stroke="#14191F" stroke-width="1.2" stroke-dasharray="2 2" opacity="0" />
+      <rect id="bkt-hit" x="${z.left}" y="${z.top}" width="${O}" height="${U}" fill="transparent" style="cursor:crosshair" />
     </svg>
-  `;let h=Q.querySelector("svg"),T=Q.querySelector("#bkt-hit"),x=Q.querySelector("#bkt-cursor"),S=(X)=>{let y=h.getBoundingClientRect(),Y=(X-y.left)/y.width*680,b=Math.max(M.left,Math.min(680-M.right,Y)),v=Math.round((b-M.left)/O*F),p=H[v];if(!p)return;if(x.setAttribute("x1",L(v)),x.setAttribute("x2",L(v)),x.setAttribute("opacity","0.7"),K)K(p)};T.addEventListener("mousemove",(X)=>S(X.clientX)),T.addEventListener("touchstart",(X)=>{if(X.touches[0])S(X.touches[0].clientX)},{passive:!0}),T.addEventListener("touchmove",(X)=>{if(X.touches[0])S(X.touches[0].clientX)},{passive:!0})}function CJ(Q,j,J,q){let G={top:24,right:20,bottom:36,left:48},M=680-G.left-G.right,O=260-G.top-G.bottom;if(!j||j.length<2){Q.innerHTML="";return}let D=j[0].ratePct,H=j[j.length-1].ratePct,F=(W)=>G.left+(W-D)/Math.max(0.1,H-D)*M,N=(W)=>G.top+O-Math.max(0,Math.min(100,W))/100*O,U="";for(let W of[0,25,50,75,100]){let w=N(W);U+=`
-      <line x1="${G.left}" y1="${w}" x2="${680-G.right}" y2="${w}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${W===0?"":"3 3"}" />
-      <text x="${G.left-8}" y="${w+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${W}%</text>
-    `}for(let W=Math.ceil(D);W<=Math.floor(H);W++){let w=F(W);U+=`<text x="${w}" y="250" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${W}%</text>`}let L=j.map((W)=>`${F(W.ratePct).toFixed(1)},${N(W.successRate).toFixed(1)}`).join(" "),k=`${F(D).toFixed(1)},${N(0).toFixed(1)} ${L} ${F(H).toFixed(1)},${N(0).toFixed(1)}`,g=F(Math.max(D,Math.min(H,J))),$="";if(q>=D&&q<=H){let W=F(q),w=Math.abs(W-g)<72?W>g?34:-34:0;$=`
-      <line x1="${W}" y1="${G.top}" x2="${W}" y2="${G.top+O}" stroke="#B47B2B" stroke-width="2" stroke-dasharray="4 3" />
-      <text x="${W+w}" y="${G.top-7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A6518">Vaša: ${q.toFixed(2).replace(".",",")}%</text>
-    `}Q.innerHTML=`
-    <svg viewBox="0 0 680 ${"260"}" role="img" aria-label="Grafikon sigurne stope povlačenja">
-      ${U}
-      <polygon points="${k}" fill="rgba(13, 92, 67, 0.12)" />
-      <polyline points="${L}" fill="none" stroke="#0D5C43" stroke-width="2.8" stroke-linejoin="round" />
-      <line x1="${g}" y1="${G.top}" x2="${g}" y2="${G.top+O}" stroke="#0D5C43" stroke-width="2" />
-      <circle cx="${g}" cy="${N(100)}" r="5" fill="#0D5C43" stroke="#FFFFFF" stroke-width="2" />
-      <text x="${g}" y="${G.top-7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D5C43">SWR: ${J.toFixed(2).replace(".",",")}%</text>
-      ${$}
+  `;let Y=Z.querySelector("svg"),W=Z.querySelector("#bkt-hit"),k=Z.querySelector("#bkt-cursor"),D=(X)=>{let m=Y.getBoundingClientRect(),A=(X-m.left)/m.width*680,u=Math.max(z.left,Math.min(680-z.right,A)),g=Math.round((u-z.left)/O*L),f=F[g];if(!f)return;if(k.setAttribute("x1",B(g)),k.setAttribute("x2",B(g)),k.setAttribute("opacity","0.7"),K)K(f)};W.addEventListener("mousemove",(X)=>D(X.clientX)),W.addEventListener("touchstart",(X)=>{if(X.touches[0])D(X.touches[0].clientX)},{passive:!0}),W.addEventListener("touchmove",(X)=>{if(X.touches[0])D(X.touches[0].clientX)},{passive:!0})}function hJ(Z,J,Q,j,K=0,M=null){let O={top:26,right:44,bottom:36,left:48},U=680-O.left-O.right,F=268-O.top-O.bottom;if(!J||J.length<2){Z.innerHTML="";return}let L=J[0].ratePct,w=J[J.length-1].ratePct,_=(D)=>O.left+(D-L)/Math.max(0.1,w-L)*U,B=(D)=>O.top+F-Math.max(0,Math.min(100,D))/100*F,N="";for(let D of[0,25,50,75,100]){let X=B(D);N+=`
+      <line x1="${O.left}" y1="${X}" x2="${680-O.right}" y2="${X}" stroke="rgba(20,25,31,0.08)" stroke-dasharray="${D===0?"":"3 3"}" />
+      <text x="${O.left-8}" y="${X+4}" text-anchor="end" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${D}%</text>
+    `}for(let D of[95,90]){let X=B(D);N+=`
+      <line x1="${O.left}" y1="${X}" x2="${680-O.right}" y2="${X}" stroke="${D===95?"rgba(29,91,140,0.45)":"rgba(180,123,43,0.45)"}" stroke-width="1" stroke-dasharray="4 3" />
+      <text x="${680-O.right+5}" y="${X+3.5}" text-anchor="start" font-size="10" font-weight="700" fill="${D===95?"#1D5B8C":"#9A6518"}" font-family="JetBrains Mono, monospace">${D}%</text>
+    `}for(let D=Math.ceil(L);D<=Math.floor(w);D++){let X=_(D);N+=`<text x="${X}" y="258" text-anchor="middle" font-size="11" fill="#6B7280" font-family="JetBrains Mono, monospace">${D}%</text>`}let I=J.map((D)=>`${_(D.ratePct).toFixed(1)},${B(D.successRate).toFixed(1)}`).join(" "),$=`${_(L).toFixed(1)},${B(0).toFixed(1)} ${I} ${_(w).toFixed(1)},${B(0).toFixed(1)}`,C=_(Math.max(L,Math.min(w,Q))),S="";if(j>=L&&j<=w){let D=_(j),X=Math.abs(D-C)<76?D>C?38:-38:0;S=`
+      <line x1="${D}" y1="${O.top}" x2="${D}" y2="${O.top+F}" stroke="#B47B2B" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="${D+X}" y="${O.top-8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9A6518">Vaša: ${j.toFixed(2).replace(".",",")}%</text>
+    `}Z.innerHTML=`
+    <svg viewBox="0 0 680 ${"268"}" role="img" aria-label="Interaktivni grafikon sigurne stope povlačenja">
+      ${N}
+      <polygon points="${$}" fill="rgba(13, 92, 67, 0.12)" />
+      <polyline points="${I}" fill="none" stroke="#0D5C43" stroke-width="2.8" stroke-linejoin="round" />
+      <line x1="${C}" y1="${O.top}" x2="${C}" y2="${O.top+F}" stroke="#0D5C43" stroke-width="2" />
+      <circle cx="${C}" cy="${B(100)}" r="5" fill="#0D5C43" stroke="#FFFFFF" stroke-width="2" />
+      <text x="${C}" y="${O.top-8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0D5C43">100%: ${Q.toFixed(2).replace(".",",")}%</text>
+      ${S}
+      <line id="swr-cursor" x1="-10" y1="${O.top}" x2="-10" y2="${O.top+F}" stroke="#14191F" stroke-width="1" stroke-dasharray="2 2" opacity="0" />
+      <circle id="swr-dot" cx="-10" cy="-10" r="5" fill="#14191F" stroke="#FFFFFF" stroke-width="2" opacity="0" />
+      <rect id="swr-hit" x="${O.left}" y="${O.top}" width="${U}" height="${F}" fill="transparent" style="cursor:crosshair" />
     </svg>
-  `}var Z={portfolioValue:300000,annualSpending:14400,retirementYears:30,yearsToRetirement:0,monthlySavings:0,etfPct:75,tbillsPct:20,cashPct:5,ticker:"VWCE",etfInfo:{ticker:"VWCE",name:s.VWCE.name,isin:s.VWCE.isin,ter:s.VWCE.ter,indexKey:s.VWCE.indexKey,indexName:R[s.VWCE.indexKey].name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0,found:!0},extraIncomes:[],activeDesktopTab:"simulation",activeMobileTab:"inputs",chartMode:"spaghetti",tableCycleMode:"worst",lastResults:null},V=(Q)=>document.getElementById(Q);function P(Q,j=2){return`${Number(Q).toLocaleString("hr-HR",{minimumFractionDigits:j,maximumFractionDigits:j})} %`}function BJ(Q){return`${Number(Q).toLocaleString("hr-HR",{minimumFractionDigits:1,maximumFractionDigits:1})} %`}var IJ=null;function pJ(Q){let j=V("alloc-alert"),J=V("alloc-alert-text"),q=V("btn-fill-100");if(J.textContent=Q,q.hidden=r()===100,j.hidden=!1,clearTimeout(IJ),r()===100)IJ=setTimeout(()=>{if(r()===100)j.hidden=!0},2800)}function r(){return Z.etfPct+Z.tbillsPct+Z.cashPct}function vJ(Q,j){let J=Math.round(Number(j));if(!Number.isFinite(J)||J<0)J=0;let K=100-((Q==="etfPct"?0:Z.etfPct)+(Q==="tbillsPct"?0:Z.tbillsPct)+(Q==="cashPct"?0:Z.cashPct)),z=!1;if(J>K)J=K,z=!0;if(Z[Q]=J,qJ(),z)pJ("Ukupni udio ne može prijeći 100 %. Smanjite drugu stavku ako želite povećati ovu.");A()}function qJ(){let Q=r();V("input-pct-etf").value=Z.etfPct,V("range-etf").value=Z.etfPct,V("input-pct-tbills").value=Z.tbillsPct,V("range-tbills").value=Z.tbillsPct,V("input-pct-cash").value=Z.cashPct,V("range-cash").value=Z.cashPct,V("bar-seg-etf").style.width=`${Z.etfPct}%`,V("bar-seg-tbills").style.width=`${Z.tbillsPct}%`,V("bar-seg-cash").style.width=`${Z.cashPct}%`;let j=Z.portfolioValue;V("eur-etf").textContent=_(j*(Z.etfPct/100)),V("eur-tbills").textContent=_(j*(Z.tbillsPct/100)),V("eur-cash").textContent=_(j*(Z.cashPct/100));let J=V("alloc-total-badge"),q=V("alloc-alert"),K=V("incomplete-banner");if(Q===100)J.textContent="100 % ✓",J.className="total-badge is-valid mono",K.hidden=!0,V("btn-fill-100").hidden=!0;else{let z=100-Q;J.textContent=`${Q} % / 100 %`,J.className="total-badge is-invalid mono",V("alloc-alert-text").textContent=`Ukupni zbroj je ${Q} %. Dodajte još ${z} % kako bi portfelj bio 100 %.`,V("btn-fill-100").hidden=!1,q.hidden=!1,K.hidden=!1}}function hJ(){let Q=V("popular-ticker-chips");Q.innerHTML=FJ.map((j)=>`<button type="button" class="chip ${Z.ticker===j?"is-selected":""}" data-ticker-chip="${j}">${j}</button>`).join(""),Q.querySelectorAll("[data-ticker-chip]").forEach((j)=>{j.addEventListener("click",()=>{let J=j.getAttribute("data-ticker-chip");V("input-ticker").value=J,VJ(J)})})}function mJ(){let Q=V("select-fallback-index");Q.innerHTML=Object.values(R).map((j)=>`<option value="${j.key}">${j.name}</option>`).join(""),Q.addEventListener("change",()=>{let j=R[Q.value]||R.ALL_WORLD;Z.etfInfo={...Z.etfInfo,indexKey:j.key,indexName:j.name,liveAnnualReturns:null,liveYearsCount:0},jJ(),A()})}function jJ(){let Q=V("etf-info-box"),j=V("etf-name"),J=V("etf-meta"),q=V("etf-fallback-wrap"),K=Z.etfInfo;if(Q.classList.remove("is-error"),!K.found)Q.classList.add("is-error"),j.textContent=`Ticker "${K.ticker}" nije prepoznat na burzi`,J.textContent=`Koristi se odabrani referentni indeks: ${K.indexName}`,q.hidden=!1,V("select-fallback-index").value=K.indexKey;else{q.hidden=!0,j.textContent=`${K.ticker} — ${K.name}`;let z=[`Indeks: ${K.indexName}`,`TER ${P(K.ter,2)}`];if(K.livePrice)z.push(`Cijena: ${K.livePrice.toLocaleString("hr-HR",{minimumFractionDigits:2})} ${K.currency}`);if(K.liveYearsCount>0)z.push(`${K.liveYearsCount} god. stvarnih prinosa`);J.textContent=z.join(" · ")}}async function VJ(Q){let j=String(Q||"").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(!j)return;Z.ticker=j.split(".")[0],hJ();let J=s[Z.ticker];if(J)Z.etfInfo={found:!0,ticker:Z.ticker,name:J.name,isin:J.isin,ter:J.ter,indexKey:J.indexKey,indexName:R[J.indexKey].name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0},jJ(),A();else V("etf-name").textContent=`Pretražujem "${Z.ticker}"…`,V("etf-meta").textContent="Provjera europskih burzi i pripadajućeg indeksa";if(Boolean(window.__FIRECALC_STANDALONE__)||(location.protocol==="file:"||location.hostname.endsWith("github.io"))){if(!J)Z.etfInfo={found:!1,ticker:Z.ticker,name:Z.ticker,ter:0.2,indexKey:"ALL_WORLD",indexName:R.ALL_WORLD.name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0};jJ(),A();return}try{let K=await fetch(`./api/etf/${encodeURIComponent(j)}`),z=K.headers.get("content-type")||"";if(K.ok&&z.includes("application/json")){let G=await K.json();if(G.found)Z.etfInfo=G;else if(!J)Z.etfInfo={found:!1,ticker:Z.ticker,name:Z.ticker,ter:0.2,indexKey:"ALL_WORLD",indexName:R.ALL_WORLD.name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0}}else if(!J)Z.etfInfo={found:!1,ticker:Z.ticker,name:Z.ticker,ter:0.2,indexKey:"ALL_WORLD",indexName:R.ALL_WORLD.name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0}}catch{if(!J)Z.etfInfo={found:!1,ticker:Z.ticker,name:Z.ticker,ter:0.2,indexKey:"ALL_WORLD",indexName:R.ALL_WORLD.name,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0}}jJ(),A()}var fJ=1;function XJ({name:Q="Mirovina",annualAmount:j=8400,startYear:J=I+15,inflationAdjusted:q=!0}={}){Z.extraIncomes.push({id:fJ++,name:Q,annualAmount:j,startYear:J,inflationAdjusted:q}),ZJ(),A()}function ZJ(){let Q=V("income-list"),j=I+Z.yearsToRetirement;if(!Z.extraIncomes.length){Q.innerHTML='<div class="income-empty">Nema dodanih dodatnih prihoda. Kliknite "+ Dodaj" za unos mirovine ili najamnine.</div>';return}Q.innerHTML=Z.extraIncomes.map((J)=>{let q=J.startYear-j+1,K=q<=1?"Kreće od 1. god. mirovine":q>Z.retirementYears?`Nakon trajanja mirovine (${q}. god.)`:`Kreće od ${q}. god. mirovine`;return`
+  `;let p=Z.querySelector("svg"),b=Z.querySelector("#swr-hit"),Y=Z.querySelector("#swr-cursor"),W=Z.querySelector("#swr-dot"),k=(D)=>{let X=p.getBoundingClientRect(),m=(D-X.left)/X.width*680,A=Math.max(O.left,Math.min(680-O.right,m)),u=L+(A-O.left)/U*(w-L),g=J[0],f=1/0;for(let P of J){let d=Math.abs(P.ratePct-u);if(d<f)f=d,g=P}let H=_(g.ratePct),y=B(g.successRate);if(Y.setAttribute("x1",H),Y.setAttribute("x2",H),Y.setAttribute("opacity","0.65"),W.setAttribute("cx",H),W.setAttribute("cy",y),W.setAttribute("opacity","1"),M){let P=Math.round(K*(g.ratePct/100));M({ratePct:g.ratePct,successRate:g.successRate,annualEur:P,monthlyEur:Math.round(P/12)})}};b.addEventListener("mousemove",(D)=>k(D.clientX)),b.addEventListener("touchstart",(D)=>{if(D.touches[0])k(D.touches[0].clientX)},{passive:!0}),b.addEventListener("touchmove",(D)=>{if(D.touches[0])k(D.touches[0].clientX)},{passive:!0})}var q={portfolioValue:300000,annualSpending:14400,retirementYears:30,yearsToRetirement:0,monthlySavings:0,etfPct:75,tbillsPct:20,cashPct:5,ticker:"VWCE",etfInfo:{ticker:"VWCE",name:c.VWCE.name,isin:c.VWCE.isin,ter:c.VWCE.ter,etfInceptionYear:c.VWCE.etfInceptionYear,indexKey:c.VWCE.indexKey,indexName:E[c.VWCE.indexKey].name,indexInceptionYear:E[c.VWCE.indexKey].inceptionYear,indexHistoryNote:E[c.VWCE.indexKey].historyNote,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0,found:!0},extraIncomes:[],activeDesktopTab:"simulation",activeMobileTab:"inputs",chartMode:"spaghetti",tableCycleMode:"worst",lastResults:null},V=(Z)=>document.getElementById(Z);function s(Z,J=2){return`${Number(Z).toLocaleString("hr-HR",{minimumFractionDigits:J,maximumFractionDigits:J})} %`}function jJ(Z){return`${Number(Z).toLocaleString("hr-HR",{minimumFractionDigits:1,maximumFractionDigits:1})} %`}var IJ=null;function cJ(Z){let J=V("alloc-alert"),Q=V("alloc-alert-text"),j=V("btn-fill-100");if(Q.textContent=Z,j.hidden=a()===100,J.hidden=!1,clearTimeout(IJ),a()===100)IJ=setTimeout(()=>{if(a()===100)J.hidden=!0},2800)}function a(){return q.etfPct+q.tbillsPct+q.cashPct}function YJ(Z,J){let Q=Math.round(Number(J));if(!Number.isFinite(Q)||Q<0)Q=0;let K=100-((Z==="etfPct"?0:q.etfPct)+(Z==="tbillsPct"?0:q.tbillsPct)+(Z==="cashPct"?0:q.cashPct)),M=!1;if(Q>K)Q=K,M=!0;if(q[Z]=Q,KJ(),M)cJ("Ukupni udio ne može prijeći 100 %. Smanjite drugu stavku ako želite povećati ovu.");h()}function KJ(){let Z=a();V("input-pct-etf").value=q.etfPct,V("range-etf").value=q.etfPct,V("input-pct-tbills").value=q.tbillsPct,V("range-tbills").value=q.tbillsPct,V("input-pct-cash").value=q.cashPct,V("range-cash").value=q.cashPct,V("bar-seg-etf").style.width=`${q.etfPct}%`,V("bar-seg-tbills").style.width=`${q.tbillsPct}%`,V("bar-seg-cash").style.width=`${q.cashPct}%`;let J=q.portfolioValue;V("eur-etf").textContent=T(J*(q.etfPct/100)),V("eur-tbills").textContent=T(J*(q.tbillsPct/100)),V("eur-cash").textContent=T(J*(q.cashPct/100));let Q=V("alloc-total-badge"),j=V("alloc-alert"),K=V("incomplete-banner");if(Z===100)Q.textContent="100 % ✓",Q.className="total-badge is-valid mono",K.hidden=!0,V("btn-fill-100").hidden=!0;else{let M=100-Z;Q.textContent=`${Z} % / 100 %`,Q.className="total-badge is-invalid mono",V("alloc-alert-text").textContent=`Ukupni zbroj je ${Z} %. Dodajte još ${M} % kako bi portfelj bio 100 %.`,V("btn-fill-100").hidden=!1,j.hidden=!1,K.hidden=!1}}function yJ(){let Z=V("popular-ticker-chips");Z.innerHTML=_J.map((J)=>`<button type="button" class="chip ${q.ticker===J?"is-selected":""}" data-ticker-chip="${J}">${J}</button>`).join(""),Z.querySelectorAll("[data-ticker-chip]").forEach((J)=>{J.addEventListener("click",()=>{let Q=J.getAttribute("data-ticker-chip");V("input-ticker").value=Q,GJ(Q)})})}function sJ(){let Z=V("select-fallback-index");Z.innerHTML=Object.values(E).map((J)=>`<option value="${J.key}">${J.name}</option>`).join(""),Z.addEventListener("change",()=>{let J=E[Z.value]||E.ALL_WORLD;q.etfInfo={...q.etfInfo,indexKey:J.key,indexName:J.name,indexInceptionYear:J.inceptionYear,indexHistoryNote:J.historyNote,liveAnnualReturns:null,liveYearsCount:0},VJ(),h()})}function qJ(Z){let J=E.ALL_WORLD;return{found:!1,ticker:Z,name:Z,ter:0.2,etfInceptionYear:null,indexKey:J.key,indexName:J.name,indexInceptionYear:J.inceptionYear,indexHistoryNote:J.historyNote,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0}}function VJ(){let Z=V("etf-info-box"),J=V("etf-name"),Q=V("etf-meta"),j=V("etf-fallback-wrap"),K=q.etfInfo,M=E[K.indexKey]||E.ALL_WORLD,G=K.indexHistoryNote||M.historyNote||`indeks postoji od ${M.inceptionYear}.`;if(Z.classList.remove("is-error"),!K.found)Z.classList.add("is-error"),J.textContent=`Ticker "${K.ticker}" nije prepoznat na burzi`,Q.textContent=`Prati odabrani indeks ${K.indexName}; ${G}.`,j.hidden=!1,V("select-fallback-index").value=K.indexKey;else{j.hidden=!0;let z=K.etfInceptionYear?`, osnovan ${K.etfInceptionYear}.`:"";J.textContent=`${K.ticker} — ${K.name}${z?` (osn. ${K.etfInceptionYear}.)`:""}`;let O=[`Prati indeks ${K.indexName}; ${G}`,`TER ${s(K.ter,2)}`];if(K.livePrice)O.push(`cijena ${K.livePrice.toLocaleString("hr-HR",{minimumFractionDigits:2})} ${K.currency}`);if(K.liveYearsCount>0)O.push(`${K.liveYearsCount} god. stvarnih EUR prinosa`);Q.textContent=`${O.join(" · ")}.`}}async function GJ(Z){let J=String(Z||"").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(!J)return;q.ticker=J.split(".")[0],yJ();let Q=c[q.ticker];if(Q){let K=E[Q.indexKey]||E.ALL_WORLD;q.etfInfo={found:!0,ticker:q.ticker,name:Q.name,isin:Q.isin,ter:Q.ter,etfInceptionYear:Q.etfInceptionYear??null,indexKey:Q.indexKey,indexName:K.name,indexInceptionYear:K.inceptionYear,indexHistoryNote:K.historyNote,livePrice:null,currency:"EUR",liveAnnualReturns:null,liveYearsCount:0},VJ(),h()}else V("etf-name").textContent=`Pretražujem "${q.ticker}"…`,V("etf-meta").textContent="Provjera europskih burzi i pripadajućeg indeksa";if(Boolean(window.__FIRECALC_STANDALONE__)||(location.protocol==="file:"||location.hostname.endsWith("github.io"))){if(!Q)q.etfInfo=qJ(q.ticker);VJ(),h();return}try{let K=await fetch(`./api/etf/${encodeURIComponent(J)}`),M=K.headers.get("content-type")||"";if(K.ok&&M.includes("application/json")){let G=await K.json();if(G.found){let z=E[G.indexKey]||E.ALL_WORLD;q.etfInfo={...G,etfInceptionYear:G.etfInceptionYear??Q?.etfInceptionYear??null,indexInceptionYear:G.indexInceptionYear??z.inceptionYear,indexHistoryNote:G.indexHistoryNote||z.historyNote}}else if(!Q)q.etfInfo=qJ(q.ticker)}else if(!Q)q.etfInfo=qJ(q.ticker)}catch{if(!Q)q.etfInfo=qJ(q.ticker)}VJ(),h()}var lJ=1;function DJ({name:Z="Mirovina",annualAmount:J=8400,startYear:Q=x+15,inflationAdjusted:j=!0}={}){q.extraIncomes.push({id:lJ++,name:Z,annualAmount:J,startYear:Q,inflationAdjusted:j}),r(),h()}function AJ(){let Z=V("income-summary-pill");if(!Z)return;let J=q.extraIncomes.reduce((Q,j)=>Q+(Number(j.annualAmount)||0),0);if(J>0)Z.textContent=`+${T(J)}/g`,Z.hidden=!1;else Z.hidden=!0}function HJ(Z){let J=x+q.yearsToRetirement,Q=Z-J+1;if(q.retirementYears<=0)return`Od ${Z}. god.`;if(Q<=1)return"Kreće od 1. god. mirovine";if(Q>q.retirementYears)return`Nakon trajanja mirovine (${Q}. god.)`;return`Kreće od ${Q}. god. mirovine`}function r(){let Z=V("income-list");if(AJ(),!q.extraIncomes.length){Z.innerHTML='<div class="income-empty">Nema dodanih dodatnih prihoda. Kliknite "+ Dodaj" za unos mirovine ili najamnine.</div>';return}Z.innerHTML=q.extraIncomes.map((J)=>`
         <div class="income-item" data-income-id="${J.id}">
           <div class="income-item-head">
-            <input type="text" value="${uJ(J.name)}" data-inc-field="name" placeholder="Naziv (npr. Državna mirovina)" aria-label="Naziv dodatnog prihoda" />
+            <input type="text" value="${oJ(J.name)}" data-inc-field="name" placeholder="Naziv (npr. Državna mirovina)" aria-label="Naziv dodatnog prihoda" />
             <button type="button" class="btn-del-income" data-inc-del="${J.id}" aria-label="Ukloni prihod">×</button>
           </div>
           <div class="income-item-grid">
             <div>
               <label>Godišnji iznos (€/god)</label>
-              <input type="number" min="0" max="500000" step="300" value="${J.annualAmount}" data-inc-field="annualAmount" inputmode="numeric" />
+              <input type="number" min="0" step="1" value="${J.annualAmount}" data-inc-field="annualAmount" inputmode="numeric" />
             </div>
             <div>
               <label>Od godine (kalendarska)</label>
-              <input type="number" min="${I}" max="${I+70}" step="1" value="${J.startYear}" data-inc-field="startYear" inputmode="numeric" />
+              <input type="number" min="${x}" max="${x+80}" step="1" value="${J.startYear}" data-inc-field="startYear" inputmode="numeric" />
             </div>
           </div>
           <div class="income-item-foot">
@@ -1851,48 +1893,50 @@ input[type="range"] {
               <input type="checkbox" ${J.inflationAdjusted?"checked":""} data-inc-field="inflationAdjusted" />
               <span>Usklađeno s inflacijom RH</span>
             </label>
-            <span class="mono">${K}</span>
+            <span class="mono">${HJ(J.startYear)}</span>
           </div>
         </div>
-      `}).join(""),Q.querySelectorAll(".income-item").forEach((J)=>{let q=Number(J.getAttribute("data-income-id")),K=Z.extraIncomes.find((z)=>z.id===q);if(!K)return;J.querySelectorAll("[data-inc-field]").forEach((z)=>{let G=z.getAttribute("data-inc-field");z.addEventListener("input",()=>{if(G==="name")K.name=z.value;else if(G==="annualAmount")K.annualAmount=Math.max(0,Number(z.value)||0);else if(G==="startYear"){K.startYear=Math.max(I,Number(z.value)||I);let M=K.startYear-(I+Z.yearsToRetirement)+1,O=J.querySelector(".income-item-foot .mono");if(O)O.textContent=M<=1?"Kreće od 1. god. mirovine":M>Z.retirementYears?`Nakon trajanja mirovine (${M}. god.)`:`Kreće od ${M}. god. mirovine`}else if(G==="inflationAdjusted")K.inflationAdjusted=z.checked;A()})}),J.querySelector("[data-inc-del]").addEventListener("click",()=>{Z.extraIncomes=Z.extraIncomes.filter((z)=>z.id!==q),ZJ(),A()})})}function uJ(Q){return String(Q||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function A(){V("hint-portfolio").textContent=_(Z.portfolioValue),V("hint-spending-monthly").textContent=`${_(Z.annualSpending/12)}/mj`,V("hint-years").textContent=`${Z.retirementYears} god.`;let Q=LJ(Z.etfInfo.indexKey,Z.etfInfo.ter,Z.etfInfo.liveAnnualReturns);if(r()!==100)return;let j=_J({etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q}),J=NJ({currentPortfolio:Z.portfolioValue,yearsToRetirement:Z.yearsToRetirement,monthlySavings:Z.monthlySavings,realAnnualReturn:j}),q=Z.yearsToRetirement>0?J.projectedPortfolio:Z.portfolioValue,K=I+Z.yearsToRetirement;if(Z.yearsToRetirement>0)V("accum-summary-sub").textContent=`Za ${Z.yearsToRetirement} god. (${K}.) · projekcija ${_(q)}`,V("accum-projection-note").innerHTML=`Uz povijesni realni prinos portfelja (~<strong>${P(j*100,1)}</strong>/god) i štednju od <strong>${_(Z.monthlySavings)}/mj</strong>, projicirani portfelj na početku mirovine (${K}.) iznosi <strong>${_(q)}</strong> u današnjim eurima.`;else V("accum-summary-sub").textContent="Kretanje u mirovinu odmah (0 god.)",V("accum-projection-note").textContent="Unesite godine do umirovljenja i mjesečnu štednju ako želite simulirati budući portfelj na dan umirovljenja (u današnjim eurima).";let z=q>0?Z.annualSpending/q*100:0;V("current-wr-pill").textContent=`${P(z,2)} / god`;let G=c({retirementYears:Z.retirementYears,startPortfolio:q,initialAnnualWithdrawal:Z.annualSpending,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K}),M=a({retirementYears:Z.retirementYears,startPortfolio:q,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K,targetSuccessPct:100}),O=a({retirementYears:Z.retirementYears,startPortfolio:q,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K,targetSuccessPct:95}),D=a({retirementYears:Z.retirementYears,startPortfolio:q,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K,targetSuccessPct:90}),H=xJ({retirementYears:Z.retirementYears,startPortfolio:q,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K,swr100Pct:M.ratePct}),F=gJ({retirementYears:Z.retirementYears,startPortfolio:q,currentAlloc:{etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct},etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K}),N=TJ({retirementYears:Z.retirementYears,annualSpending:Z.annualSpending,etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct,etfSeries:Q,extraIncomes:Z.extraIncomes,retirementStartCalYear:K}),U=N>0?Math.min(999,Z.portfolioValue/N*100):100,L=kJ({currentPortfolio:Z.portfolioValue,targetPortfolio:N,monthlySavings:Z.monthlySavings,realAnnualReturn:j});Z.lastResults={simStartPortfolio:q,currentWrPct:z,backtest:G,swr100:M,swr95:O,swr90:D,swrCurve:H,comparison:F,fireTargetEur:N,fireProgressPct:U,estYrsToFire:L},dJ(),cJ(),oJ()}function dJ(){let Q=Z.lastResults;if(!Q)return;let j=Math.min(100,Q.fireProgressPct);if(V("fp-percent").textContent=BJ(Q.fireProgressPct),V("fp-bar-fill").style.width=`${j.toFixed(1)}%`,V("fp-bar-track").setAttribute("aria-valuenow",String(Math.round(j))),V("fp-target-eur").textContent=_(Q.fireTargetEur),V("fp-target-sub").textContent=`po sigurnoj stopi ${P(Q.swr100.ratePct,2)}`,Q.fireProgressPct>=100)V("fp-status-text").textContent="— Financijska neovisnost dosegnuta!",V("fp-gap-label").innerHTML=`Višak iznad FIRE cilja: <strong class="mono">${_(Z.portfolioValue-Q.fireTargetEur)}</strong>`;else{V("fp-status-text").textContent="do financijske neovisnosti";let J=Math.max(0,Q.fireTargetEur-Z.portfolioValue),q=`Nedostaje još <strong class="mono">${_(J)}</strong>`;if(Q.estYrsToFire!==null&&Z.monthlySavings>0)q+=` · procjena ~<strong>${Q.estYrsToFire} god.</strong> uz ${_(Z.monthlySavings)}/mj`;V("fp-gap-label").innerHTML=q}if(Z.yearsToRetirement>0)V("fp-projection-label").innerHTML=`Portfelj za ${Z.yearsToRetirement} god.: <strong class="mono">${_(Q.simStartPortfolio)}</strong>`;else V("fp-projection-label").textContent=`Aktivni ETF: ${Z.ticker} (${Z.etfPct}% / ${Z.tbillsPct}% / ${Z.cashPct}%)`;V("mjb-success").textContent=BJ(Q.backtest.successRate),V("mjb-swr").textContent=P(Q.swr100.ratePct,2)}function cJ(){let Q=Z.lastResults;if(!Q)return;let{backtest:j,simStartPortfolio:J,currentWrPct:q}=Q,K=V("sim-success-rate"),z=V("sim-verdict"),G=V("sim-ring-fg");K.textContent=BJ(j.successRate),K.className="hero-rate mono",z.className="hero-verdict";let M="#0D5C43";if(j.successRate>=95)z.textContent="Izvrsna otpornost";else if(j.successRate>=80)z.textContent="Umjereno sigurno",K.classList.add("tone-warn"),z.classList.add("tone-warn"),M="#B86E00";else z.textContent="Povišen rizik iscrpljivanja",K.classList.add("tone-danger"),z.classList.add("tone-danger"),M="#C43E2F";let O=2*Math.PI*36;if(G.style.strokeDashoffset=String(O*(1-j.successRate/100)),G.style.stroke=M,V("sim-cycles-summary").textContent=`${j.succeededCycles} od ${j.totalCycles} povijesnih ${Z.retirementYears}-godišnjih ciklusa (1970.–2025.) završilo je bez ulaska u minus.`,V("kpi-median-end").textContent=_(j.medianEndingReal),j.worstCycle&&!j.worstCycle.succeeded)V("kpi-worst-end").textContent=`0 € (${j.worstCycle.failYear}. god.)`,V("kpi-worst-year").textContent=`Ciklus ${j.worstCycle.startHistYear}. — iscrpljeno`;else if(j.worstCycle)V("kpi-worst-end").textContent=_(j.worstEndingReal),V("kpi-worst-year").textContent=`Ciklus ${j.worstCycle.startHistYear}. — preživio`;V("kpi-init-wr").textContent=P(q,2),V("kpi-init-monthly").textContent=`${_(Z.annualSpending/12)}/mj (1. god.)`,YJ(),AJ()}function YJ(){let Q=Z.lastResults;if(!Q)return;let{backtest:j,simStartPortfolio:J}=Q,q=V("sim-chart-container"),K=V("sim-chart-legend"),z=V("sim-chart-inspector");if(Z.chartMode==="spaghetti")V("chart-title").textContent="Kretanje portfelja kroz povijesne cikluse",V("chart-subtitle").textContent=`Realna vrijednost u današnjim eurima · ${j.totalCycles} povijesnih razdoblja`,K.innerHTML=`
+      `).join(""),Z.querySelectorAll(".income-item").forEach((J)=>{let Q=Number(J.getAttribute("data-income-id")),j=q.extraIncomes.find((K)=>K.id===Q);if(!j)return;J.querySelectorAll("[data-inc-field]").forEach((K)=>{let M=K.getAttribute("data-inc-field");if(K.addEventListener("input",()=>{if(M==="name")j.name=K.value;else if(M==="annualAmount")j.annualAmount=Math.max(0,Number(K.value)||0),AJ();else if(M==="startYear"){let G=Math.round(Number(K.value));if(Number.isFinite(G)&&G>=1900&&G<=x+80){j.startYear=G;let z=J.querySelector(".income-item-foot .mono");if(z)z.textContent=HJ(j.startYear)}else return}else if(M==="inflationAdjusted")j.inflationAdjusted=K.checked;h()}),M==="startYear")K.addEventListener("blur",()=>{let G=Math.round(Number(K.value)),z=Number.isFinite(G)?Math.max(x,Math.min(x+80,G)):x;j.startYear=z,K.value=String(z);let O=J.querySelector(".income-item-foot .mono");if(O)O.textContent=HJ(j.startYear);h()})}),J.querySelector("[data-inc-del]").addEventListener("click",()=>{q.extraIncomes=q.extraIncomes.filter((K)=>K.id!==Q),r(),h()})})}function oJ(Z){return String(Z||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function h(){V("hint-portfolio").textContent=T(q.portfolioValue),V("hint-spending-monthly").textContent=`${T(q.annualSpending/12)}/mj`,V("hint-years").textContent=`${q.retirementYears} god.`;let Z=NJ(q.etfInfo.indexKey,q.etfInfo.ter,q.etfInfo.liveAnnualReturns);if(a()!==100)return;let J=kJ({etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct,etfSeries:Z}),Q=TJ({currentPortfolio:q.portfolioValue,yearsToRetirement:q.yearsToRetirement,monthlySavings:q.monthlySavings,realAnnualReturn:J}),j=q.yearsToRetirement>0?Q.projectedPortfolio:q.portfolioValue,K=x+q.yearsToRetirement;if(q.yearsToRetirement>0)V("accum-summary-sub").textContent=`Za ${q.yearsToRetirement} god. (${K}.) · projekcija ${T(j)}`,V("accum-projection-note").innerHTML=`Uz povijesni realni prinos portfelja (~<strong>${s(J*100,1)}</strong>/god) i štednju od <strong>${T(q.monthlySavings)}/mj</strong>, projicirani portfelj na početku mirovine (${K}.) iznosi <strong>${T(j)}</strong> u današnjim eurima.`;else V("accum-summary-sub").textContent="Kretanje u mirovinu odmah (0 god.)",V("accum-projection-note").textContent="Unesite godine do umirovljenja i mjesečnu štednju ako želite simulirati budući portfelj na dan umirovljenja (u današnjim eurima).";let M=j>0?q.annualSpending/j*100:0;V("current-wr-pill").textContent=`${s(M,2)} / god`;let G=l({retirementYears:q.retirementYears,startPortfolio:j,initialAnnualWithdrawal:q.annualSpending,etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct,etfSeries:Z,extraIncomes:q.extraIncomes,retirementStartCalYear:K}),z=QJ({retirementYears:q.retirementYears,startPortfolio:j,etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct,etfSeries:Z,extraIncomes:q.extraIncomes,retirementStartCalYear:K,targetSuccessPct:100}),O=q.retirementYears>0?$J({retirementYears:q.retirementYears,startPortfolio:j,etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct,etfSeries:Z,extraIncomes:q.extraIncomes,retirementStartCalYear:K,swr100Pct:z.ratePct}):[],U=CJ({retirementYears:q.retirementYears,startPortfolio:j,currentAlloc:{etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct},etfSeries:Z,extraIncomes:q.extraIncomes,retirementStartCalYear:K}),F=gJ({retirementYears:q.retirementYears,annualSpending:q.annualSpending,etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct,etfSeries:Z,extraIncomes:q.extraIncomes,retirementStartCalYear:K}),L=F>0?Math.min(999,q.portfolioValue/F*100):100,w=wJ({currentPortfolio:q.portfolioValue,targetPortfolio:F,monthlySavings:q.monthlySavings,realAnnualReturn:J});q.lastResults={simStartPortfolio:j,currentWrPct:M,backtest:G,swr100:z,swrCurve:O,comparison:U,fireTargetEur:F,fireProgressPct:L,estYrsToFire:w},iJ(),nJ(),aJ()}function iJ(){let Z=q.lastResults;if(!Z)return;let J=Math.min(100,Z.fireProgressPct);if(V("fp-percent").textContent=jJ(Z.fireProgressPct),V("fp-bar-fill").style.width=`${J.toFixed(1)}%`,V("fp-bar-track").setAttribute("aria-valuenow",String(Math.round(J))),V("fp-target-eur").textContent=T(Z.fireTargetEur),V("fp-target-sub").textContent=q.retirementYears>0?`po sigurnoj stopi ${s(Z.swr100.ratePct,2)}`:"za 0 god. mirovine",Z.fireProgressPct>=100)V("fp-status-text").textContent="— Financijska neovisnost dosegnuta!",V("fp-gap-label").innerHTML=`Višak iznad FIRE cilja: <strong class="mono">${T(q.portfolioValue-Z.fireTargetEur)}</strong>`;else{V("fp-status-text").textContent="do financijske neovisnosti";let Q=Math.max(0,Z.fireTargetEur-q.portfolioValue),j=`Nedostaje još <strong class="mono">${T(Q)}</strong>`;if(Z.estYrsToFire!==null&&q.monthlySavings>0)j+=` · procjena ~<strong>${Z.estYrsToFire} god.</strong> uz ${T(q.monthlySavings)}/mj`;V("fp-gap-label").innerHTML=j}if(q.yearsToRetirement>0)V("fp-projection-label").innerHTML=`Portfelj za ${q.yearsToRetirement} god.: <strong class="mono">${T(Z.simStartPortfolio)}</strong>`;else V("fp-projection-label").textContent=`${q.ticker} (${q.etfPct}/${q.tbillsPct}/${q.cashPct})`;V("mjb-success").textContent=q.retirementYears>0?jJ(Z.backtest.successRate):"—",V("mjb-swr").textContent=q.retirementYears>0?s(Z.swr100.ratePct,2):"—"}function nJ(){let Z=q.lastResults;if(!Z)return;let{backtest:J,simStartPortfolio:Q,currentWrPct:j}=Z,K=V("sim-success-rate"),M=V("sim-verdict"),G=V("sim-ring-fg");K.textContent=jJ(J.successRate),K.className="hero-rate mono",M.className="hero-verdict";let z="#0D5C43";if(q.retirementYears===0)M.textContent="Unesite trajanje mirovine",V("sim-cycles-summary").textContent="Za trajanje mirovine od 0 godina nema povlačenja sredstava.";else{if(J.successRate>=95)M.textContent="Izvrsna otpornost";else if(J.successRate>=80)M.textContent="Umjereno sigurno",K.classList.add("tone-warn"),M.classList.add("tone-warn"),z="#B86E00";else M.textContent="Povišen rizik iscrpljivanja",K.classList.add("tone-danger"),M.classList.add("tone-danger"),z="#C43E2F";let F=q.retirementYears>56?" (kružno od 1970.–2025.)":" (1970.–2025.)";V("sim-cycles-summary").textContent=`${J.succeededCycles} od ${J.totalCycles} povijesnih ${q.retirementYears}-godišnjih ciklusa${F} završilo je bez ulaska u minus.`}let O=2*Math.PI*36;G.style.strokeDashoffset=String(O*(1-J.successRate/100)),G.style.stroke=z,V("kpi-median-end").textContent=T(J.medianEndingReal);let U=V("kpi-worst-cell");if(U.classList.remove("is-emphasis","is-safe-val"),q.retirementYears===0)V("kpi-worst-end").textContent=T(Q),V("kpi-worst-year").textContent="Nema povlačenja";else if(J.worstCycle&&!J.worstCycle.succeeded)U.classList.add("is-emphasis"),V("kpi-worst-end").textContent=`Iscrpljen u ${J.worstCycle.failYear}. od ${q.retirementYears} god.`,V("kpi-worst-year").textContent=`Najgori ciklus: ${J.worstCycle.startHistYear}.`;else if(J.worstCycle)U.classList.add("is-safe-val"),V("kpi-worst-end").textContent=T(J.worstEndingReal),V("kpi-worst-year").textContent=`Preživio (ciklus ${J.worstCycle.startHistYear}.)`;V("kpi-init-wr").textContent=s(j,2),V("kpi-init-monthly").textContent=`${T(q.annualSpending/12)}/mj (1. god.)`,RJ(),EJ()}function RJ(){let Z=q.lastResults;if(!Z)return;let{backtest:J,simStartPortfolio:Q}=Z,j=V("sim-chart-container"),K=V("sim-chart-legend"),M=V("sim-chart-inspector");if(q.retirementYears===0||!J.cycles.length){j.innerHTML="",K.innerHTML="",M.textContent="Povećajte trajanje mirovine iznad 0 godina za prikaz grafikona.";return}if(q.chartMode==="spaghetti")V("chart-title").textContent="Kretanje portfelja kroz povijesne cikluse",V("chart-subtitle").textContent=`Realna vrijednost u današnjim eurima · ${J.totalCycles} povijesnih razdoblja`,K.innerHTML=`
       <span class="legend-item"><span class="legend-swatch" style="background:#0D5C43"></span>Medijan</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#C43E2F"></span>Najgori ciklus (${j.worstCycle?.startHistYear??"—"}.)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#C43E2F"></span>Najgori ciklus (${J.worstCycle?.startHistYear??"—"}.)</span>
       <span class="legend-item"><span class="legend-swatch box" style="background:rgba(13,92,67,0.18)"></span>10.–90. percentil</span>
-    `,z.textContent="Dodirnite ili pređite preko grafikona za pregled po godini mirovine.",$J(q,j,J,(G)=>{z.innerHTML=`
+    `,M.textContent="Dodirnite ili pređite preko grafikona za pregled po godini mirovine.",vJ(j,J,Q,(G)=>{M.innerHTML=`
         <span><strong>${G.yearIndex}. god. mirovine</strong></span>
-        <span>Medijan: <strong class="mono">${_(G.median)}</strong></span>
-        <span>Najgori: <strong class="mono">${_(G.min)}</strong></span>
-        <span>90. perc.: <strong class="mono">${_(G.p90)}</strong></span>
-      `});else{let G=j.worstCycle;V("chart-title").textContent=`Redoslijed trošenja — najgori ciklus (${G?.startHistYear??"—"}.)`,V("chart-subtitle").textContent="Bez rebalansiranja: prvo se prazni Gotovina, zatim Trezorski zapisi, pa Dionički ETF",K.innerHTML=`
+        <span>Medijan: <strong class="mono">${T(G.median)}</strong></span>
+        <span>Najgori: <strong class="mono">${T(G.min)}</strong></span>
+        <span>90. perc.: <strong class="mono">${T(G.p90)}</strong></span>
+      `});else{let G=J.worstCycle;V("chart-title").textContent=`Redoslijed trošenja — najgori ciklus (${G?.startHistYear??"—"}.)`,V("chart-subtitle").textContent="Bez rebalansiranja: prvo se prazni Gotovina, zatim Trezorski zapisi, pa Dionički ETF",K.innerHTML=`
       <span class="legend-item"><span class="legend-swatch box" style="background:#B47B2B"></span>1. Gotovina</span>
       <span class="legend-item"><span class="legend-swatch box" style="background:#1D5B8C"></span>2. Trezorski zapisi</span>
-      <span class="legend-item"><span class="legend-swatch box" style="background:#0D5C43"></span>3. ${Z.ticker} ETF</span>
-    `,z.textContent="Dodirnite grafikon za točno stanje po vrstama imovine.",wJ(q,G,J,{etfPct:Z.etfPct,tbillsPct:Z.tbillsPct,cashPct:Z.cashPct},(M)=>{z.innerHTML=`
-          <span><strong>${M.yearIndex}. god. (${M.histYear}.)</strong></span>
-          <span>Gotovina: <strong class="mono">${_(M.realCash)}</strong></span>
-          <span>Trezorci: <strong class="mono">${_(M.realTbills)}</strong></span>
-          <span>${Z.ticker}: <strong class="mono">${_(M.realEtf)}</strong></span>
-        `})}}function AJ(){let Q=Z.lastResults;if(!Q)return;let j=Z.tableCycleMode==="worst"?Q.backtest.worstCycle:Q.backtest.medianCycle,J=V("audit-table-body");if(!j){J.innerHTML="";return}J.innerHTML=j.timeline.map((q)=>`
-      <tr class="${q.failed?"is-failed-row":""}">
-        <td>${q.yearIndex}.</td>
-        <td>${q.histYear}.</td>
-        <td>${q.inflationPct.toFixed(1).replace(".",",")}%</td>
-        <td>${o(q.grossSpendingReal)}</td>
-        <td>${q.extraIncomeReal>0?o(q.extraIncomeReal):"—"}</td>
-        <td>${o(q.realCash)}</td>
-        <td>${o(q.realTbills)}</td>
-        <td>${o(q.realEtf)}</td>
-        <td><strong>${_(q.realTotal)}</strong></td>
+      <span class="legend-item"><span class="legend-swatch box" style="background:#0D5C43"></span>3. ${q.ticker} ETF</span>
+    `,M.textContent="Dodirnite grafikon za točno stanje po vrstama imovine.",xJ(j,G,Q,{etfPct:q.etfPct,tbillsPct:q.tbillsPct,cashPct:q.cashPct},(z)=>{M.innerHTML=`
+          <span><strong>${z.yearIndex}. god. (${z.histYear}.)</strong></span>
+          <span>Gotovina: <strong class="mono">${T(z.realCash)}</strong></span>
+          <span>Trezorci: <strong class="mono">${T(z.realTbills)}</strong></span>
+          <span>${q.ticker}: <strong class="mono">${T(z.realEtf)}</strong></span>
+        `})}}function EJ(){let Z=q.lastResults;if(!Z)return;let J=q.tableCycleMode==="worst"?Z.backtest.worstCycle:Z.backtest.medianCycle,Q=V("audit-table-body");if(!J||!J.timeline.length){Q.innerHTML="";return}Q.innerHTML=J.timeline.map((j)=>`
+      <tr class="${j.failed?"is-failed-row":""}">
+        <td>${j.yearIndex}.</td>
+        <td>${j.histYear}.</td>
+        <td>${j.inflationPct.toFixed(1).replace(".",",")}%</td>
+        <td>${o(j.grossSpendingReal)}</td>
+        <td>${j.extraIncomeReal>0?o(j.extraIncomeReal):"—"}</td>
+        <td>${o(j.realCash)}</td>
+        <td>${o(j.realTbills)}</td>
+        <td>${o(j.realEtf)}</td>
+        <td><strong>${T(j.realTotal)}</strong></td>
       </tr>
-    `).join("")}function oJ(){let Q=Z.lastResults;if(!Q)return;let{swr100:j,swr95:J,swr90:q,swrCurve:K,comparison:z,currentWrPct:G}=Q;V("swr-100-rate").textContent=P(j.ratePct,2),V("swr-100-annual").textContent=`${_(j.annualEur)} / god`,V("swr-100-monthly").textContent=`${_(j.monthlyEur)} / mj (u današnjim €)`,V("swr-binding-note").textContent=j.bindingCycleYear?`Najstroži povijesni test za ${Z.retirementYears} god. bio je ciklus započet ${j.bindingCycleYear}. godine (uz RH inflaciju i redoslijed Gotovina → Trezorci → ${Z.ticker}).`:`Izračunato za rok od ${Z.retirementYears} godina uz RH inflaciju (COLA).`,V("tier-100-rate").textContent=P(j.ratePct,2),V("tier-100-eur").textContent=`${_(j.annualEur)}/g (${_(j.monthlyEur)}/mj)`,V("tier-95-rate").textContent=P(J.ratePct,2),V("tier-95-eur").textContent=`${_(J.annualEur)}/g (${_(J.monthlyEur)}/mj)`,V("tier-90-rate").textContent=P(q.ratePct,2),V("tier-90-eur").textContent=`${_(q.annualEur)}/g (${_(q.monthlyEur)}/mj)`,CJ(V("swr-chart-container"),K,j.ratePct,G),V("swr-comparison-body").innerHTML=z.map((M)=>`
-      <tr class="${M.isCurrent?"is-current-row":""}">
-        <td class="text-cell">${M.label}${M.isCurrent?` (${Z.etfPct}/${Z.tbillsPct}/${Z.cashPct})`:""}</td>
-        <td><strong>${P(M.swr100,2)}</strong></td>
-        <td>${P(M.swr90,2)}</td>
-        <td>${_(M.annualSafeEur)}</td>
-        <td>${M.bindingYear?`${M.bindingYear}.`:"—"}</td>
+    `).join("")}function aJ(){let Z=q.lastResults;if(!Z)return;let{swr100:J,swrCurve:Q,comparison:j,currentWrPct:K,simStartPortfolio:M}=Z;if(q.retirementYears===0){V("swr-100-rate").textContent="—",V("swr-100-annual").textContent="—",V("swr-100-monthly").textContent="Unesite trajanje > 0 god.",V("swr-binding-note").textContent="Za trajanje mirovine od 0 godina stopa povlačenja nije definirana.",V("swr-chart-container").innerHTML="",V("swr-chart-inspector").textContent="Povećajte trajanje mirovine iznad 0 godina.",V("swr-comparison-body").innerHTML="";return}V("swr-100-rate").textContent=s(J.ratePct,2),V("swr-100-annual").textContent=`${T(J.annualEur)} / god`,V("swr-100-monthly").textContent=`${T(J.monthlyEur)} / mj (u današnjim €)`,V("swr-binding-note").textContent=J.bindingCycleYear?`Najstroži test za ${q.retirementYears} god.: ciklus ${J.bindingCycleYear}. (Gotovina → Trezorci → ${q.ticker}).`:`Izračunato za rok od ${q.retirementYears} godina uz RH inflaciju.`;let G=V("swr-chart-inspector");G.textContent="Dodirnite ili pređite preko krivulje za očitavanje stope, godišnjeg/mjesečnog iznosa i postotka uspjeha.",hJ(V("swr-chart-container"),Q,J.ratePct,K,M,(z)=>{G.innerHTML=`
+        <span>Stopa: <strong class="mono">${s(z.ratePct,2)}</strong></span>
+        <span>Iznos: <strong class="mono">${T(z.annualEur)}/g</strong> (${T(z.monthlyEur)}/mj)</span>
+        <span>Uspjeh: <strong class="mono">${jJ(z.successRate)}</strong></span>
+      `}),V("swr-comparison-body").innerHTML=j.map((z)=>`
+      <tr class="${z.isCurrent?"is-current-row":""}">
+        <td class="text-cell">${z.label}${z.isCurrent?` (${q.etfPct}/${q.tbillsPct}/${q.cashPct})`:""}</td>
+        <td><strong>${s(z.swr100,2)}</strong></td>
+        <td>${T(z.annualSafeEur)}</td>
       </tr>
-    `).join("")}function UJ(Q){Z.activeDesktopTab=Q,document.querySelectorAll(".dtab").forEach((j)=>{let J=j.getAttribute("data-tab")===Q;j.classList.toggle("is-active",J),j.setAttribute("aria-selected",String(J))}),V("view-simulation").classList.toggle("is-active",Q==="simulation"),V("view-swr").classList.toggle("is-active",Q==="swr")}function DJ(Q){if(Z.activeMobileTab=Q,document.body.setAttribute("data-active-mobile",Q),document.querySelectorAll(".mnav-btn").forEach((j)=>{j.classList.toggle("is-active",j.getAttribute("data-mobile-tab")===Q)}),Q==="simulation"||Q==="swr")UJ(Q);window.scrollTo({top:0,behavior:"smooth"})}function sJ(){V("input-portfolio").addEventListener("input",(J)=>{Z.portfolioValue=Math.max(1000,Number(J.target.value)||0),qJ(),A()}),V("input-spending").addEventListener("input",(J)=>{Z.annualSpending=Math.max(100,Number(J.target.value)||0),A()});let Q=(J)=>{let q=Math.max(5,Math.min(50,Math.round(Number(J)||30)));Z.retirementYears=q,V("input-years").value=q,V("range-years").value=q,ZJ(),A()};V("input-years").addEventListener("input",(J)=>Q(J.target.value)),V("range-years").addEventListener("input",(J)=>Q(J.target.value)),V("input-years-to-retire").addEventListener("input",(J)=>{Z.yearsToRetirement=Math.max(0,Math.min(40,Math.round(Number(J.target.value)||0))),ZJ(),A()}),V("input-monthly-savings").addEventListener("input",(J)=>{Z.monthlySavings=Math.max(0,Number(J.target.value)||0),A()}),document.querySelectorAll("[data-step-target]").forEach((J)=>{J.addEventListener("click",()=>{let q=J.getAttribute("data-step-target"),K=Number(J.getAttribute("data-step-delta")),z=V(q),G=Number(z.min)||0,M=Number(z.max)||1/0,O=Math.max(G,Math.min(M,(Number(z.value)||0)+K));z.value=O,z.dispatchEvent(new Event("input",{bubbles:!0}))})}),document.querySelectorAll("[data-preset-target]").forEach((J)=>{J.addEventListener("click",()=>{let q=J.getAttribute("data-preset-target"),K=Number(J.getAttribute("data-preset-val")),z=V(q);z.value=K,z.dispatchEvent(new Event("input",{bubbles:!0}))})});let j=(J,q,K)=>{V(q).addEventListener("input",(z)=>vJ(J,z.target.value)),V(K).addEventListener("input",(z)=>vJ(J,z.target.value))};j("etfPct","range-etf","input-pct-etf"),j("tbillsPct","range-tbills","input-pct-tbills"),j("cashPct","range-cash","input-pct-cash"),V("btn-fill-100").addEventListener("click",()=>{let J=100-r();if(J>0)Z.etfPct+=J,qJ(),A()}),V("btn-lookup-ticker").addEventListener("click",()=>VJ(V("input-ticker").value)),V("input-ticker").addEventListener("keydown",(J)=>{if(J.key==="Enter")J.preventDefault(),VJ(V("input-ticker").value)}),V("btn-add-income").addEventListener("click",()=>{XJ({name:`Dodatni prihod ${Z.extraIncomes.length+1}`,annualAmount:6000,startYear:I+Math.max(10,Z.yearsToRetirement+10),inflationAdjusted:!0})}),V("preset-pension").addEventListener("click",()=>{XJ({name:"Državna mirovina (HZMO)",annualAmount:8400,startYear:I+15,inflationAdjusted:!0})}),V("preset-rent").addEventListener("click",()=>{XJ({name:"Najam nekretnine",annualAmount:6000,startYear:I+1,inflationAdjusted:!0})}),document.querySelectorAll("[data-chart-mode]").forEach((J)=>{J.addEventListener("click",()=>{Z.chartMode=J.getAttribute("data-chart-mode"),document.querySelectorAll("[data-chart-mode]").forEach((q)=>q.classList.toggle("is-active",q===J)),YJ()})}),document.querySelectorAll("[data-table-cycle]").forEach((J)=>{J.addEventListener("click",()=>{Z.tableCycleMode=J.getAttribute("data-table-cycle"),document.querySelectorAll("[data-table-cycle]").forEach((q)=>q.classList.toggle("is-active",q===J)),AJ()})}),V("btn-apply-swr").addEventListener("click",()=>{if(!Z.lastResults?.swr100)return;let J=Math.max(1200,Z.lastResults.swr100.annualEur);if(Z.annualSpending=J,V("input-spending").value=J,A(),UJ("simulation"),window.innerWidth<960)DJ("simulation")}),document.querySelectorAll(".dtab").forEach((J)=>{J.addEventListener("click",()=>UJ(J.getAttribute("data-tab")))}),document.querySelectorAll(".mnav-btn").forEach((J)=>{J.addEventListener("click",()=>DJ(J.getAttribute("data-mobile-tab")))}),V("btn-jump-sim").addEventListener("click",()=>DJ("simulation"))}document.body.setAttribute("data-active-mobile","inputs");mJ();hJ();ZJ();qJ();sJ();A();VJ("VWCE");if(!window.__FIRECALC_STANDALONE__&&"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});var JJ=null;window.addEventListener("beforeinstallprompt",(Q)=>{Q.preventDefault(),JJ=Q;let j=V("btn-install-pwa");if(j)j.hidden=!1});var HJ=V("btn-install-pwa");if(HJ)HJ.addEventListener("click",async()=>{if(!JJ)return;JJ.prompt(),await JJ.userChoice,JJ=null,HJ.hidden=!0});})();
+    `).join("")}function FJ(Z){q.activeDesktopTab=Z,document.querySelectorAll(".dtab").forEach((J)=>{let Q=J.getAttribute("data-tab")===Z;J.classList.toggle("is-active",Q),J.setAttribute("aria-selected",String(Q))}),V("view-simulation").classList.toggle("is-active",Z==="simulation"),V("view-swr").classList.toggle("is-active",Z==="swr")}function WJ(Z){if(q.activeMobileTab=Z,document.body.setAttribute("data-active-mobile",Z),document.querySelectorAll(".mnav-btn").forEach((J)=>{J.classList.toggle("is-active",J.getAttribute("data-mobile-tab")===Z)}),Z==="simulation"||Z==="swr")FJ(Z);window.scrollTo({top:0,behavior:"smooth"})}function rJ(){V("input-portfolio").addEventListener("input",(Q)=>{let j=Q.target.value;q.portfolioValue=j===""?0:Math.max(0,Number(j)||0),KJ(),h()}),V("input-portfolio").addEventListener("blur",(Q)=>{if(Q.target.value===""||Number(Q.target.value)<0)Q.target.value=String(q.portfolioValue)}),V("input-spending").addEventListener("input",(Q)=>{let j=Q.target.value;q.annualSpending=j===""?0:Math.max(0,Number(j)||0),h()}),V("input-spending").addEventListener("blur",(Q)=>{if(Q.target.value===""||Number(Q.target.value)<0)Q.target.value=String(q.annualSpending)});let Z=(Q,j=!0)=>{let K=Math.max(0,Math.min(60,Math.round(Number(Q)||0)));if(q.retirementYears=K,j)V("input-years").value=K;V("range-years").value=K,r(),h()};V("input-years").addEventListener("input",(Q)=>{if(Q.target.value===""){q.retirementYears=0,V("range-years").value=0,r(),h();return}Z(Q.target.value,!1)}),V("input-years").addEventListener("blur",(Q)=>{Z(Q.target.value,!0)}),V("range-years").addEventListener("input",(Q)=>Z(Q.target.value,!0)),V("input-years-to-retire").addEventListener("input",(Q)=>{q.yearsToRetirement=Math.max(0,Math.min(40,Math.round(Number(Q.target.value)||0))),r(),h()}),V("input-monthly-savings").addEventListener("input",(Q)=>{q.monthlySavings=Math.max(0,Number(Q.target.value)||0),h()}),document.querySelectorAll("[data-step-target]").forEach((Q)=>{Q.addEventListener("click",()=>{let j=Q.getAttribute("data-step-target"),K=Number(Q.getAttribute("data-step-delta")),M=V(j),G=M.min!==""?Number(M.min):0,z=M.max!==""?Number(M.max):1/0,O=Math.max(G,Math.min(z,(Number(M.value)||0)+K));M.value=O,M.dispatchEvent(new Event("input",{bubbles:!0}))})}),document.querySelectorAll("[data-preset-target]").forEach((Q)=>{Q.addEventListener("click",()=>{let j=Q.getAttribute("data-preset-target"),K=Number(Q.getAttribute("data-preset-val")),M=V(j);M.value=K,M.dispatchEvent(new Event("input",{bubbles:!0}))})});let J=(Q,j,K)=>{V(j).addEventListener("input",(M)=>YJ(Q,M.target.value)),V(K).addEventListener("input",(M)=>YJ(Q,M.target.value))};J("etfPct","range-etf","input-pct-etf"),J("tbillsPct","range-tbills","input-pct-tbills"),J("cashPct","range-cash","input-pct-cash"),V("btn-fill-100").addEventListener("click",()=>{let Q=100-a();if(Q>0)q.etfPct+=Q,KJ(),h()}),V("btn-lookup-ticker").addEventListener("click",()=>GJ(V("input-ticker").value)),V("input-ticker").addEventListener("keydown",(Q)=>{if(Q.key==="Enter")Q.preventDefault(),GJ(V("input-ticker").value)}),V("btn-add-income").addEventListener("click",()=>{DJ({name:`Dodatni prihod ${q.extraIncomes.length+1}`,annualAmount:6000,startYear:x+Math.max(10,q.yearsToRetirement+10),inflationAdjusted:!0})}),V("preset-pension").addEventListener("click",()=>{DJ({name:"Državna mirovina (HZMO)",annualAmount:8400,startYear:x+15,inflationAdjusted:!0})}),V("preset-rent").addEventListener("click",()=>{DJ({name:"Najam nekretnine",annualAmount:6000,startYear:x+1,inflationAdjusted:!0})}),document.querySelectorAll("[data-chart-mode]").forEach((Q)=>{Q.addEventListener("click",()=>{q.chartMode=Q.getAttribute("data-chart-mode"),document.querySelectorAll("[data-chart-mode]").forEach((j)=>j.classList.toggle("is-active",j===Q)),RJ()})}),document.querySelectorAll("[data-table-cycle]").forEach((Q)=>{Q.addEventListener("click",()=>{q.tableCycleMode=Q.getAttribute("data-table-cycle"),document.querySelectorAll("[data-table-cycle]").forEach((j)=>j.classList.toggle("is-active",j===Q)),EJ()})}),V("btn-apply-swr").addEventListener("click",()=>{if(!q.lastResults?.swr100||q.retirementYears<=0)return;let Q=Math.max(0,q.lastResults.swr100.annualEur);if(q.annualSpending=Q,V("input-spending").value=Q,h(),FJ("simulation"),window.innerWidth<960)WJ("simulation")}),document.querySelectorAll(".dtab").forEach((Q)=>{Q.addEventListener("click",()=>FJ(Q.getAttribute("data-tab")))}),document.querySelectorAll(".mnav-btn").forEach((Q)=>{Q.addEventListener("click",()=>WJ(Q.getAttribute("data-mobile-tab")))}),V("btn-jump-sim").addEventListener("click",()=>WJ("simulation"))}document.body.setAttribute("data-active-mobile","inputs");sJ();yJ();r();KJ();rJ();h();GJ("VWCE");if(!window.__FIRECALC_STANDALONE__&&"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});var t=null;window.addEventListener("beforeinstallprompt",(Z)=>{Z.preventDefault(),t=Z;let J=V("btn-install-pwa");if(J)J.hidden=!1});var UJ=V("btn-install-pwa");if(UJ)UJ.addEventListener("click",async()=>{if(!t)return;t.prompt(),await t.userChoice,t=null,UJ.hidden=!0});})();
 
 </script>
 </body>
