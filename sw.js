@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fire-hr-gh-v3';
+const CACHE_NAME = 'fire-hr-gh-v4';
 const ASSETS = [
   './',
   './index.html',
