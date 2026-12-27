@@ -1,15 +1,20 @@
-const CACHE_NAME = 'fire-hr-gh-v6';
+const CACHE_NAME = 'fire-hr-gh-v7';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './manifest.webmanifest?v=7',
+  './icon-fire-v2-192.png',
+  './icon-fire-v2-512.png',
+  './apple-touch-icon-fire-v2.png',
+  './favicon-fire-v2-64.png'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((c) =>
+      c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))
+    )
+  );
   self.skipWaiting();
 });
 
@@ -25,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const accept = req.headers.get('accept') || '';
-  const isDocOrManifest = req.mode === 'navigate' || accept.includes('text/html') || req.url.endsWith('.webmanifest') || req.url.endsWith('/');
+  const isDocOrManifest = req.mode === 'navigate' || accept.includes('text/html') || req.url.includes('.webmanifest') || req.url.endsWith('/');
 
   if (isDocOrManifest) {
     event.respondWith(
