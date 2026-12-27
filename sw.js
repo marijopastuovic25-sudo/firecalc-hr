@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fire-hr-gh-v2';
+const CACHE_NAME = 'fire-hr-gh-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -21,16 +21,28 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const accept = req.headers.get('accept') || '';
+  const isDocOrManifest = req.mode === 'navigate' || accept.includes('text/html') || req.url.endsWith('.webmanifest') || req.url.endsWith('/');
+
+  if (isDocOrManifest) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) =>
-      cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    )
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });
