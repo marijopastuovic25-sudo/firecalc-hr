@@ -1,8 +1,8 @@
-const CACHE_NAME = 'fire-hr-gh-v8';
+const CACHE_NAME = 'fire-hr-gh-v9';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest?v=8',
+  './manifest.webmanifest?v=9',
   './icon-fire-v2-192.png',
   './icon-fire-v2-512.png',
   './apple-touch-icon-fire-v2.png',
